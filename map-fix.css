@@ -1,0 +1,55 @@
+﻿/* ==========================================================
+   🛠️ map.html 專屬獨立修復樣式 (map-fix.css)
+   ========================================================== */
+
+/* 1. 限制地圖選單的高度與捲動區塊，確保外框不變形 */
+.container > div[style*="overflow-y"] {
+    max-height: 400px !important;
+    overflow-y: auto !important;
+    padding-right: 4px !important;
+}
+
+/* 2. 徹底獨立據點卡片，強制純白背景，絕不跟隨主框漸層變色 */
+.map-node {
+    background: #ffffff !important;
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 14px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04) !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+}
+
+/* 3. 文字資訊區塊自動撐開 */
+.map-node-info {
+    flex: 1 !important;
+    margin-right: 15px !important;
+}
+
+.map-node-info h3 {
+    font-size: 1.05rem !important;
+    margin: 0 0 4px 0 !important;
+}
+
+.map-node-info p {
+    font-size: 0.85rem !important;
+    margin: 0 !important;
+}
+
+/* 4. 鎖死地圖內所有按鈕（.backpack-btn），保證大小正常、絕不縮小或被拉伸變形 */
+.map-node .backpack-btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    display: inline-block !important;
+    text-align: center !important;
+    padding: 10px 16px !important;
+    font-size: 0.85rem !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important;
+    text-decoration: none !important;
+}

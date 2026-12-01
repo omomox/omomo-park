@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMOMO 樂園地圖 - 歐摩摩數位樂園</title>
+    <!-- 🔗 引用共用樣式表 -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="map-fix.css"> <!-- 🌟 新增這行獨立外掛 -->
+</head>
+<body>
+
+    <div class="container">
+        <!-- 頂部頭銜與狀態顯示 -->
+        <div class="hud-header">
+            <div>
+                <span class="hud-title" id="playerTitle">【歐摩摩光之實習生】</span>
+                <div style="font-size: 0.75rem; color: #8c7355; margin-top:2px;">公民身分: <span id="citizenId">未登入</span> | 🪙 M幣: <span id="mcoins">0</span></div>
+            </div>
+            <div class="hud-right">
+                <a href="index.html" class="login-btn" style="text-decoration:none;">🏠 大廳</a>
+            </div>
+        </div>
+
+        <h1>OMOMO 樂園地圖</h1>
+        <div class="subtitle">自由探索自主權・各單元獨立據點</div>
+
+        <div style="margin: 15px 0; max-height: 320px; overflow-y: auto; padding-right: 4px;">
+            
+            <!-- 1. 社畜生存大作戰 (需投幣 1 M幣) -->
+            <div class="map-node">
+                <div class="map-node-info">
+                    <h3>🏢 1. 社畜生存大作戰</h3>
+                    <p>投幣 1 M幣啟動・主管注視下的極限求生</p>
+                </div>
+                <button class="backpack-btn" style="padding: 8px 14px;" onclick="tryEnterGame()">投入 1 幣闖關</button>
+            </div>
+
+            <!-- 2. 賴皮貼圖館 (站內說明頁) -->
+            <div class="map-node" style="border-color: #10b981; background: rgba(236, 253, 245, 0.9);">
+                <div class="map-node-info">
+                    <h3 style="color: #059669;">🎨 2. 賴皮貼圖館</h3>
+                    <p style="color: #047857;">擺脫審核地獄・獨家原創貼圖陳列館</p>
+                </div>
+                <a href="sticker.html" class="backpack-btn" style="padding: 8px 14px; background: #10b981; text-decoration: none;">參觀館舍 ➔</a>
+            </div>
+
+            <!-- 3. 放鴿子樂園書店 (站內說明頁) -->
+            <div class="map-node" style="border-color: #ec4899; background: rgba(253, 244, 255, 0.9);">
+                <div class="map-node-info">
+                    <h3 style="color: #db2777;">📚 3. 放鴿子樂園書店</h3>
+                    <p style="color: #9d174d;">方格子 (vocus) 科幻短篇與獨立思想避難所</p>
+                </div>
+                <a href="bookstore.html" class="backpack-btn" style="padding: 8px 14px; background: #ec4899; text-decoration: none;">進入書店 ➔</a>
+            </div>
+
+            <!-- 4. 虛擬便利商店 (便當展) -->
+            <div class="map-node" style="border-color: #f59e0b; background: rgba(255, 251, 235, 0.9);">
+                <div class="map-node-info">
+                    <h3 style="color: #d97706;">🏪 4. 虛擬便利商店</h3>
+                    <p style="color: #b45309;">已讀打拋豬便當、已讀村便當等便當展</p>
+                </div>
+                <a href="convenience.html" class="backpack-btn" style="padding: 8px 14px; background: #f59e0b; text-decoration: none;">逛超商 ➔</a>
+            </div>
+
+            <!-- 5. 真瞎商品賣場 (蝦皮數位賣場) -->
+            <div class="map-node" style="border-color: #3b82f6; background: rgba(239, 246, 255, 0.9);">
+                <div class="map-node-info">
+                    <h3 style="color: #2563eb;">🛍️ 5. 真瞎商品賣場</h3>
+                    <p style="color: #1e40af;">蝦皮數位商店・數位書與獨立創作指南</p>
+                </div>
+                <a href="shopee.html" class="backpack-btn" style="padding: 8px 14px; background: #3b82f6; text-decoration: none;">逛賣場 ➔</a>
+            </div>
+
+            <!-- 6. 樂園影趣廳 -->
+            <div class="map-node" style="border-color: #8b5cf6; background: rgba(245, 243, 255, 0.9);">
+                <div class="map-node-info">
+                    <h3 style="color: #7c3aed;">🎬 6. 樂園影趣廳</h3>
+                    <p style="color: #6d28d9;">短視頻與獨立影視作品放映空間</p>
+                </div>
+                <a href="theater.html" class="backpack-btn" style="padding: 8px 14px; background: #8b5cf6; text-decoration: none;">進入影趣廳 ➔</a>
+            </div>
+
+            <!-- 7. 站長履歷與作品集 (新加入) -->
+            <div class="map-node" style="border-color: #6366f1; background: rgba(238, 242, 255, 0.9);">
+                <div class="map-node-info">
+                    <h3 style="color: #4f46e5;">💼 7. 站長履歷與作品集</h3>
+                    <p style="color: #4338ca;">探索 OMOMO 獨立專案架構與全端開發實績</p>
+                </div>
+                <a href="portfolio.html" class="backpack-btn" style="padding: 8px 14px; background: #6366f1; text-decoration: none;">查看履歷 ➔</a>
+            </div>
+
+        </div>
+
+        <a href="index.html" class="btn" style="background: #64748b; margin-top: 5px; text-decoration:none;">⬅ 返回大廳充能區</a>
+
+        <!-- 🛠️ 版本浮水印 -->
+        <div class="version-footer">🛠️ map.html v4.6 | 📅 2026-10-31</div>
+
+    </div>
+
+    <script>
+        let citizen = localStorage.getItem('omomo_citizen') || "未登入";
+        let mcoins = parseInt(localStorage.getItem('omomo_m_coins')) || 0;
+
+        if (citizen !== "未登入") {
+            document.getElementById('playerTitle').innerText = `【${citizen}・光之開荒者】`;
+            document.getElementById('citizenId').innerText = citizen;
+        }
+        document.getElementById('mcoins').innerText = mcoins;
+
+        function tryEnterGame() {
+            if (mcoins >= 1) {
+                mcoins -= 1;
+                localStorage.setItem('omomo_m_coins', mcoins);
+                window.location.href = 'game.html';
+            } else {
+                alert("🪙 M幣不足！請先返回大廳點亮【歐摩摩之光】充能賺取 M 幣才能投幣闖關！");
+            }
+        }
+    </script>
+</body>
+</html>

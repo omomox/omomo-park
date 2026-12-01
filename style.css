@@ -1,0 +1,316 @@
+﻿body {
+    background-color: #0f172a;
+    color: #334155;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* 🌈 高飽和、鮮豔流動彩虹漸層背景動畫（樂園主框背景） */
+@keyframes vibrantRainbow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.container {
+    background: linear-gradient(135deg, #ff6b6b, #feca57, #ff9ff3, #48dbfb, #00d2d3, #5f27cd);
+    background-size: 400% 400%;
+    animation: vibrantRainbow 10s ease infinite;
+    padding: 30px 30px 45px 30px;
+    border-radius: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 680px; /* 寬版大器尺寸 */
+    text-align: center;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    position: relative; 
+    box-sizing: border-box;
+    margin: 40px auto;
+    z-index: 10;
+}
+
+/* 👈👉 左右兩側去背動態角色 */
+.side-art {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 210px;          
+    z-index: 25;           
+    pointer-events: none;  
+}
+
+.left-art { left: -130px; }
+.right-art { right: -130px; }
+
+.side-art img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+    border-radius: 16px;
+}
+
+@keyframes floatAnim {
+    0%, 100% { transform: translateY(-50%) translateY(0); }
+    50% { transform: translateY(-50%) translateY(-10px); }
+}
+.floating-img {
+    animation: floatAnim 4s ease-in-out infinite;
+}
+
+@media (max-width: 950px) {
+    .side-art { display: none; }
+}
+
+.hud-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    padding: 12px 16px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    font-size: 0.85rem;
+}
+.hud-title { font-weight: bold; color: #b45309; }
+.hud-right { display: flex; gap: 8px; align-items: center; }
+.backpack-btn, .login-btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.backpack-btn:hover, .login-btn:hover { background: #d97706; }
+
+h1 { font-size: 1.6rem; margin-bottom: 4px; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+.subtitle { font-size: 0.9rem; color: #fffbeb; margin-bottom: 15px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+
+/* ==========================================
+   🗺️ 關鍵修復：地圖據點卡片與獨立按鈕樣式
+   ========================================== */
+.map-item {
+    background: #ffffff !important; /* 強制保持純白，絕不跟隨主框背景變色 */
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between; /* 確保文字靠左、按鈕靠右 */
+    align-items: center;            /* 垂直置中對齊 */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.map-item-info {
+    flex: 1;
+    margin-right: 15px;
+}
+
+.map-item-info h3 {
+    font-size: 1.05rem;
+    margin: 0 0 6px 0;
+    color: #b45309;
+}
+
+.map-item-info p {
+    font-size: 0.85rem;
+    margin: 0;
+    color: #64748b;
+}
+
+/* 🎯 據點右側獨立按鈕：鎖死大小與獨立色彩，絕不被擠壓縮小 */
+.map-action-btn {
+    background: #f59e0b !important; /* 鎖死專屬按鈕色彩 */
+    color: white !important;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;            /* 絕對不折行 */
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+    flex-shrink: 0;                 /* 絕對不允許被縮小 */
+    display: inline-block;
+    text-align: center;
+    transition: background 0.2s;
+}
+
+.map-action-btn:hover { 
+    background: #d97706 !important; 
+}
+/* ========================================== */
+
+.graphic-container { 
+    margin: 15px auto; 
+    width: 100%; 
+    height: 160px; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(4px);
+    border-radius: 20px;
+    border: 2px dashed #f59e0b;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s ease;
+}
+.graphic-container img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+/* 🌟 8 級發光升級動態特效 */
+.omomo-logo {
+    font-weight: 900;
+    letter-spacing: 4px;
+    transition: all 0.4s ease;
+}
+
+.level-1 { font-size: 2.0rem; color: #d97706; text-shadow: 0 0 5px rgba(245, 158, 11, 0.3); }
+.level-2 { font-size: 2.2rem; color: #e67e22; text-shadow: 0 0 10px rgba(230, 126, 34, 0.5); }
+.level-3 { font-size: 2.4rem; color: #f39c12; text-shadow: 0 0 15px rgba(243, 156, 18, 0.7), 0 0 25px rgba(241, 196, 15, 0.3); }
+.level-4 { font-size: 2.6rem; color: #d97706; text-shadow: 0 0 20px rgba(217, 119, 6, 0.9), 0 0 35px rgba(241, 196, 15, 0.5); }
+.level-5 { font-size: 2.8rem; color: #b45309; text-shadow: 0 0 25px rgba(180, 83, 9, 0.9), 0 0 45px rgba(241, 196, 15, 0.8); }
+.level-6 { font-size: 3.0rem; color: #78350f; text-shadow: 0 0 30px rgba(120, 53, 15, 1), 0 0 60px rgba(243, 156, 18, 0.9); }
+.level-7 { font-size: 3.1rem; color: #451a03; text-shadow: 0 0 35px rgba(69, 26, 3, 1), 0 0 70px rgba(255, 235, 59, 1); }
+
+@keyframes solarPulse {
+    0% { text-shadow: 0 0 40px rgba(255, 255, 255, 1), 0 0 80px rgba(255, 235, 59, 1), 0 0 120px rgba(245, 158, 11, 1); transform: scale(1.05); }
+    50% { text-shadow: 0 0 60px rgba(255, 255, 255, 1), 0 0 100px rgba(255, 255, 255, 0.9), 0 0 150px rgba(255, 193, 7, 1); transform: scale(1.12); }
+    100% { text-shadow: 0 0 40px rgba(255, 255, 255, 1), 0 0 80px rgba(255, 235, 59, 1), 0 0 120px rgba(245, 158, 11, 1); transform: scale(1.05); }
+}
+.level-8 {
+    font-size: 3.2rem;
+    color: #ffffff;
+    animation: solarPulse 1.2s infinite ease-in-out;
+}
+
+.progress-container {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    height: 20px;
+    width: 100%;
+    overflow: hidden;
+    margin: 15px 0 10px 0;
+    border: 2px solid #fde68a;
+}
+.progress-bar {
+    background: linear-gradient(90deg, #f59e0b, #10b981);
+    height: 100%;
+    width: 0%;
+    transition: width 0.1s ease-out;
+}
+
+.comic-bubble {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(4px);
+    border-left: 5px solid #f59e0b;
+    padding: 14px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    color: #78350f;
+    margin-bottom: 18px;
+    text-align: left;
+    border-radius: 6px;
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    line-height: 1.5;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.btn {
+    background: #f59e0b;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    font-size: 1.05rem;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+    transition: transform 0.1s, background 0.2s;
+    width: 100%;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-block;
+    box-sizing: border-box;
+    margin-top: 8px;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled {
+    background: #cbd5e1 !important;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none !important;
+}
+.modal {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(4px);
+    border-radius: 28px;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+.modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    width: 85%;
+    text-align: left;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+.inventory-slot {
+    background: #fffbeb;
+    border: 1px dashed #f59e0b;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+}
+.screen { display: none; }
+.active-screen { display: block; }
+
+.coin-badge {
+    background: rgba(254, 243, 199, 0.95);
+    border: 1px solid #f59e0b;
+    color: #b45309;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.version-footer {
+    position: absolute;
+    bottom: 12px;
+    right: 20px;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    pointer-events: none;
+}

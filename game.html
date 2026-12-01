@@ -1,0 +1,363 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社畜生存大作戰 - OMOMO 數位樂園</title>
+    <!-- 🔗 引用共用樣式表 -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <!-- 頂部頭銜與背包 -->
+        <div class="hud-header">
+            <div>
+                <span class="hud-title" id="playerTitle">【極限抽筋挑戰者】</span>
+                <div style="font-size: 0.7rem; color: #8c7355;">已搜集獨家貼圖: <span id="assetCount">0</span>/3 | M幣: <span id="mcoins">0</span></div>
+            </div>
+            <div class="hud-right">
+                <button class="backpack-btn" onclick="toggleBackpack()">🎒 貼圖簿</button>
+            </div>
+        </div>
+
+        <!-- 關卡 1：起床大作戰 -->
+        <div id="screen-lvl1" class="screen active-screen">
+            <h1>第一關：超導被窩拔河</h1>
+            <div class="subtitle">清醒度光速暴跌，手速決定生死</div>
+            
+            <div class="graphic-container" style="border:none; background:none; height:100px;">
+                <img src="lvl1.png" alt="關卡1插圖" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;">
+            </div>
+            
+            <div class="comic-bubble" id="status1">旁白：鬧鐘形同虛設，靈魂正在急速下墜中！</div>
+            <div class="progress-container"><div class="progress-bar" id="bar1" style="width: 15%;"></div></div>
+            <div style="font-size: 0.75rem; color: #ffffff; margin-bottom: 15px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">清醒度: <span id="score1">15</span>% / 100%</div>
+            <button class="btn" onclick="actionLvl1()">瘋狂連點掀開棉被！</button>
+            <a href="map.html" class="btn" style="background: #64748b; margin-top: 6px; text-decoration:none;">⬅ 返回樂園地圖</a>
+        </div>
+
+        <!-- 關卡 1 過關 -->
+        <div id="screen-win1" class="screen">
+            <h1 style="color: #10b981;">奇蹟掙脫被窩！</h1>
+            <div class="subtitle">解鎖第一階段極限貼圖</div>
+            
+            <div class="graphic-container" style="border:none; background:none; height:100px;">
+                <img src="win1.png" alt="過關1" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;">
+            </div>
+
+            <div style="font-size: 0.8rem; text-align: left; background: rgba(236, 253, 245, 0.95); padding: 12px; border-radius: 8px; margin-bottom: 15px; color: #065f46; font-weight: bold;">
+                <b>收入貼圖簿：</b>【神級盲按鬧鐘貼圖】<br>
+                <span style="font-size: 0.75rem; color: #047857;">（地獄通勤海嘯即將來襲！）</span>
+            </div>
+            <button class="btn" style="background: #10b981;" onclick="goToScreen('screen-lvl2')">衝刺出門 (進入第二關) ➔</button>
+        </div>
+
+        <!-- 關卡 2：通勤衝刺 -->
+        <div id="screen-lvl2" class="screen">
+            <h1>第二關：海嘯級通勤路</h1>
+            <div class="subtitle">人潮全面塞爆，完全容不下偷懶</div>
+            
+            <div class="graphic-container" style="border:none; background:none; height:100px;">
+                <img src="lvl2.png" alt="關卡2插圖" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;">
+            </div>
+
+            <div class="comic-bubble" id="status2">旁白：通勤人潮宛如海嘯，稍有不慎就被淹沒！</div>
+            <div class="progress-container"><div class="progress-bar" id="bar2" style="width: 15%;"></div></div>
+            <div style="font-size: 0.75rem; color: #ffffff; margin-bottom: 15px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">距離公司: <span id="score2">15</span>% / 100%</div>
+            <button class="btn" style="background: #3b82f6;" onclick="actionLvl2()">極速狂奔超車！</button>
+        </div>
+
+        <!-- 關卡 2 過關 -->
+        <div id="screen-win2" class="screen">
+            <h1 style="color: #10b981;">驚險殺出重圍！</h1>
+            <div class="subtitle">抵達辦公室大樓門口</div>
+            
+            <div class="graphic-container" style="border:none; background:none; height:100px;">
+                <img src="win2.png" alt="過關2" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;">
+            </div>
+
+            <div style="font-size: 0.8rem; text-align: left; background: rgba(236, 253, 245, 0.95); padding: 12px; border-radius: 8px; margin-bottom: 15px; color: #065f46; font-weight: bold;">
+                <b>收入貼圖簿：</b>【全勤保衛徽章貼圖】<br>
+                <span style="font-size: 0.75rem; color: #047857;">（最終魔王：血汗辦公室突襲！）</span>
+            </div>
+            <button class="btn" style="background: #10b981;" onclick="goToScreen('screen-lvl3')">推開大門 (進入第三關) ➔</button>
+        </div>
+
+        <!-- 關卡 3：辦公室裝忙 -->
+        <div id="screen-lvl3" class="screen">
+            <h1>第三關：血汗辦公室</h1>
+            <div class="subtitle">主管雷達全開，被抓到直接瞬間歸零！</div>
+            
+            <div class="graphic-container" style="border:none; background:none; height:100px;">
+                <img id="imgFace3" src="lvl3.png" alt="關卡3插圖" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;">
+            </div>
+
+            <div class="comic-bubble" id="status3">旁白：極速狂敲鍵盤中... 主管正在看別的地方，快！</div>
+            <div class="progress-container"><div class="progress-bar" id="bar3" style="width: 10%;"></div></div>
+            <div style="font-size: 0.75rem; color: #ffffff; margin-bottom: 15px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">裝忙績效: <span id="score3">10</span>% / 100%</div>
+            <button id="lvl3Btn" class="btn" style="background: #f59e0b;" onclick="actionLvl3()">極速狂敲鍵盤求生！</button>
+        </div>
+
+        <!-- 最終結算 -->
+        <div id="screen-win3" class="screen">
+            <h1 style="color: #10b981;">🏆 傳說級完美下班！</h1>
+            <div class="subtitle">能在這魔鬼難度通關，簡直是極限破壞神！</div>
+            
+            <div class="graphic-container" style="border:none; background:none; height:100px;">
+                <img src="win3.png" alt="通關結算" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;">
+            </div>
+
+            <div style="font-size: 0.78rem; background: rgba(236, 253, 245, 0.95); padding: 12px; border-radius: 8px; color: #065f46; margin-bottom: 10px; text-align: left; border: 1px dashed #10b981; font-weight: bold;">
+                <b>OMOMO 數位遊樂園・極限通關證書</b><br>
+                • 征服魔鬼流失難度，解鎖 3 款獨家貼圖。<br>
+                <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed #a7f3d0; color: #047857; font-size: 0.72rem;">
+                    🛠️ <b>版本宣告：</b>v4.5 社畜遊戲獨立版<br>
+                    ⏱️ <b>通關時間：</b><span id="clearTimestamp" style="font-weight: bold;">--</span><br>
+                    💡 <b>創作者心血筆記：</b>獨立開發者手刻架構與部署，感謝您的極限見證！
+                </div>
+            </div>
+
+            <div style="background: rgba(255, 251, 235, 0.95); border: 1px solid #fde68a; padding: 8px; border-radius: 8px; margin-bottom: 12px; font-size: 0.8rem; color: #d97706; font-weight: bold;">
+                🌐 全球累積總通關人數：<span id="globalCounter">讀取中...</span> 人
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <a href="https://store.line.me/stickershop/product/34580711/zh-Hant?from=sticker" target="_blank" class="btn" style="background: #10b981; padding: 12px 20px;">去逛逛 OMOMO 獨家貼圖小舖 ➔</a>
+                <a href="map.html" class="btn" style="background: #f59e0b; padding: 10px 20px; font-size: 0.9rem; text-decoration:none;">返回樂園地圖總覽</a>
+            </div>
+        </div>
+
+        <!-- 背包視窗 -->
+        <div class="modal" id="backpackModal">
+            <div class="modal-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <b style="color: #d97706;">我的獨家貼圖簿</b>
+                    <button onclick="toggleBackpack()" style="border:none; background:none; cursor:pointer; font-size:1rem;">✕</button>
+                </div>
+                <div style="font-size: 0.75rem; color: #8c7355; margin-bottom: 10px;">極限通關搜集到的傳奇實績素材：</div>
+                <div class="inventory-slot">
+                    <b>神級盲按鬧鐘貼圖</b><br><span style="font-size: 0.70rem; color: #047857;" id="slot1">狀態：尚未獲得</span>
+                </div>
+                <div class="inventory-slot">
+                    <b>全勤保衛徽章貼圖</b><br><span style="font-size: 0.70rem; color: #047857;" id="slot2">狀態：尚未獲得</span>
+                </div>
+                <div class="inventory-slot">
+                    <b>辦公室裝忙證書（極限特製）</b><br><span style="font-size: 0.70rem; color: #047857;" id="slot3">狀態：尚未獲得</span>
+                </div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button class="backpack-btn" style="padding: 8px 20px; display:inline-flex;" onclick="toggleBackpack()">關閉貼圖簿</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🛠️ 版本浮水印 -->
+        <div class="version-footer">🛠️ game.html | 📅 2026-10-31</div>
+
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycbx8nRA-H3WmtcdMApVi3GDtkk46rDybWIjb76Rps8Z2ipK2WZxB_iuxFy1WenCWCU8/exec";
+
+        function fetchGlobalCount() {
+            if (GOOGLE_SHEET_API.includes("你的")) return;
+            fetch(GOOGLE_SHEET_API)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('globalCounter').innerText = data.count;
+                })
+                .catch(err => {
+                    document.getElementById('globalCounter').innerText = "1+";
+                });
+        }
+
+        function sendCompletionToSheet() {
+            if (GOOGLE_SHEET_API.includes("你的")) return;
+            fetch(GOOGLE_SHEET_API, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ event: 'complete' })
+            }).then(() => {
+                setTimeout(fetchGlobalCount, 1500);
+            }).catch(err => console.log(err));
+        }
+
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'win') {
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); 
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'alert') {
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(120, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        let state = {
+            title: "【極限抽筋挑戰者】",
+            assets: 0,
+            hasAlarm: false,
+            citizen: localStorage.getItem('omomo_citizen') || "未登入",
+            mcoins: parseInt(localStorage.getItem('omomo_m_coins')) || 0,
+            e1: 15, e2: 15, e3: 10,
+            bossWarning: false
+        };
+
+        const quotesLvl1 = [
+            "旁白：超導被窩磁力超強，手速不快直接被拉回去！",
+            "旁白：鬧鐘形同虛設，靈魂正在急速下墜中！"
+        ];
+
+        const quotesLvl2 = [
+            "旁白：通勤人潮宛如海嘯，稍有不慎就被淹沒！",
+            "旁白：後方追兵不斷，油門催到極限啊！"
+        ];
+
+        function updateHUD() {
+            if (state.citizen !== "未登入") {
+                document.getElementById('playerTitle').innerText = `【${state.citizen}・極限抽筋挑戰者】`;
+            } else {
+                document.getElementById('playerTitle').innerText = state.title;
+            }
+            document.getElementById('assetCount').innerText = state.assets;
+            document.getElementById('mcoins').innerText = state.mcoins;
+        }
+
+        function toggleBackpack() {
+            playSound('click');
+            const modal = document.getElementById('backpackModal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function goToScreen(screenId) {
+            playSound('win');
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+            document.getElementById(screenId).classList.add('active-screen');
+        }
+
+        function actionLvl1() {
+            playSound('click');
+            state.e1 += 8;
+            if (state.e1 >= 100) {
+                state.e1 = 100; state.assets = 1; state.hasAlarm = true;
+                state.title = "【極限破防先鋒】";
+                document.getElementById('slot1').innerHTML = "狀態：<b>已解鎖獨家貼圖</b>";
+                updateHUD();
+                goToScreen('screen-win1');
+            } else {
+                document.getElementById('status1').innerText = quotesLvl1[Math.floor(Math.random() * quotesLvl1.length)];
+            }
+            document.getElementById('bar1').style.width = state.e1 + '%';
+            document.getElementById('score1').innerText = Math.floor(state.e1);
+        }
+
+        function actionLvl2() {
+            playSound('click');
+            let boost = state.hasAlarm ? 12 : 8;
+            state.e2 += boost;
+            if (state.e2 >= 100) {
+                state.e2 = 100; state.assets = 2;
+                state.title = "【極限全勤特務】";
+                document.getElementById('slot2').innerText = "狀態：已解鎖獨家貼圖";
+                updateHUD();
+                goToScreen('screen-win2');
+            } else {
+                document.getElementById('status2').innerText = quotesLvl2[Math.floor(Math.random() * quotesLvl2.length)];
+            }
+            document.getElementById('bar2').style.width = state.e2 + '%';
+            document.getElementById('score2').innerText = Math.floor(state.e2);
+        }
+
+        function actionLvl3() {
+            playSound('click');
+            if (state.bossWarning) {
+                playSound('alert');
+                state.e3 -= 95;
+                if (state.e3 < 0) state.e3 = 0;
+                document.getElementById('status3').innerText = "旁白：🚨 被抓到了！主管秒回頭，績效瞬間蒸發！";
+            } else {
+                state.e3 += 10;
+                if (state.e3 >= 100) {
+                    state.e3 = 100; state.assets = 3;
+                    state.title = "【極限打卡破壞神】";
+                    document.getElementById('slot3').innerHTML = "狀態：<b>已解鎖終極貼圖</b>";
+                    
+                    const now = new Date();
+                    const timestampStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+                    document.getElementById('clearTimestamp').innerText = timestampStr;
+
+                    let lvl3Btn = document.getElementById('lvl3Btn');
+                    lvl3Btn.disabled = true;
+                    lvl3Btn.innerText = "極限下班成功！";
+
+                    updateHUD();
+                    goToScreen('screen-win3');
+                    sendCompletionToSheet();
+                    return;
+                }
+                document.getElementById('status3').innerText = "旁白：極速狂敲鍵盤中... 主管正在看別的地方，快！";
+            }
+            document.getElementById('bar3').style.width = state.e3 + '%';
+            document.getElementById('score3').innerText = Math.floor(state.e3);
+        }
+
+        setInterval(() => {
+            if (document.getElementById('screen-lvl3').classList.contains('active-screen')) {
+                let wasWarning = state.bossWarning;
+                state.bossWarning = Math.random() < 0.65;
+
+                if (state.bossWarning) {
+                    if (!wasWarning) playSound('alert');
+                    document.getElementById('status3').innerText = "旁白：⚠️ 主管死盯著你！立刻停手不要點！";
+                } else {
+                    document.getElementById('status3').innerText = "旁白：極速狂敲鍵盤中... 主管正在看別的地方，好機會！";
+                }
+
+                if (state.e3 > 0 && !state.bossWarning) {
+                    state.e3 -= 15;
+                    document.getElementById('bar3').style.width = state.e3 + '%';
+                    document.getElementById('score3').innerText = Math.floor(state.e3);
+                }
+            }
+        }, 1000);
+
+        setInterval(() => {
+            if (document.getElementById('screen-lvl1').classList.contains('active-screen') && state.e1 > 0) {
+                state.e1 -= 15;
+                if (state.e1 <= 0) state.e1 = 0;
+                document.getElementById('bar1').style.width = state.e1 + '%';
+                document.getElementById('score1').innerText = Math.floor(state.e1);
+            }
+            if (document.getElementById('screen-lvl2').classList.contains('active-screen') && state.e2 > 0) {
+                state.e2 -= 15;
+                if (state.e2 <= 0) state.e2 = 0;
+                document.getElementById('bar2').style.width = state.e2 + '%';
+                document.getElementById('score2').innerText = Math.floor(state.e2);
+            }
+        }, 1000);
+
+        updateHUD();
+        fetchGlobalCount();
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMOMO 數位樂園 - 個人作品集與求職履歷</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portfolio-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            text-align: left;
+            color: #334155;
+        }
+        .portfolio-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px dashed #f59e0b;
+            padding-bottom: 20px;
+        }
+        .portfolio-header h1 {
+            font-size: 2rem;
+            color: #b45309;
+            margin-bottom: 8px;
+        }
+        .portfolio-header p {
+            font-size: 1.05rem;
+            color: #78350f;
+            font-weight: bold;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            color: #b45309;
+            border-left: 5px solid #f59e0b;
+            padding-left: 12px;
+            margin: 25px 0 15px 0;
+        }
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .tech-tag {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #b45309;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .project-card {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .project-card h3 {
+            margin: 0 0 8px 0;
+            color: #d97706;
+            font-size: 1.1rem;
+        }
+        .project-card p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #78350f;
+            line-height: 1.5;
+        }
+        .btn-group {
+            text-align: center;
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .action-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            transition: transform 0.1s;
+            display: inline-block;
+        }
+        .action-btn:hover { background: #d97706; }
+
+        @keyframes vibrantRainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @media (max-width: 640px) {
+            .portfolio-container { margin: 20px 12px; padding: 24px 18px; border-radius: 20px; }
+            .btn-group { flex-wrap: wrap; }
+        }
+
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #ff6b6b, #feca57, #ff9ff3, #48dbfb, #00d2d3, #5f27cd); background-size: 400% 400%; animation: vibrantRainbow 10s ease infinite; min-height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+
+    <div class="portfolio-container">
+        <div class="portfolio-header">
+            <h1>OMOMO 數位樂園・個人作品集</h1>
+            <p>獨立創作者、全端前端開發與數位品牌營運專案</p>
+            <div style="margin-top: 10px;">
+                <a href="https://omomo-park.netlify.app" target="_blank" style="color: #2563eb; font-weight: bold; text-decoration: none;">🔗 訪問線上樂園：omomo-park.netlify.app</a>
+            </div>
+        </div>
+
+        <div class="section-title">📌 專案概述 (Project Overview)</div>
+        <p style="line-height: 1.6; font-size: 0.95rem;">
+            <b>OMOMO 數位樂園</b> 是一座由獨立創作者主導、完全擺脫主流社群演算法桎梏的互動式品牌官網。專案採用模組化多頁式架構（MPA），將嚴肅的數位內容、黑色幽默職場短劇、獨立出版物與遊戲化互動（Gamification）完美串聯，實現兼具商業引流與強烈個人品牌識別的沉浸式體驗。
+        </p>
+
+        <div class="section-title">🛠️ 核心技術與工具 (Tech Stack)</div>
+        <div class="tech-tags">
+            <span class="tech-tag">HTML5 / CSS3</span>
+            <span class="tech-tag">Vanilla JavaScript</span>
+            <span class="tech-tag">MPA 多頁式架構</span>
+            <span class="tech-tag">LocalStorage 狀態同步</span>
+            <span class="tech-tag">Google Apps Script API</span>
+            <span class="tech-tag">Netlify 雲端部署</span>
+            <span class="tech-tag">UI/UX 互動設計</span>
+        </div>
+
+        <div class="section-title">🚀 核心模組與實作亮點 (Key Features)</div>
+        
+        <div class="project-card">
+            <h3>🏠 大廳充能區 (index.html)</h3>
+            <p>設計「8級歐摩摩之光」點擊充能機制，訪客互動可累積進度、賺取 M 幣並解鎖動態視覺特效與勵志文學旁白，支援公民身分登入與動態背包檢視。</p>
+        </div>
+
+        <div class="project-card">
+            <h3>🗺️ 沉浸式樂園地圖總覽 (map.html)</h3>
+            <p>全站導覽中樞，以直覺的據點卡片與多頁式跳轉引導訪客自主探索各個獨立展區。</p>
+        </div>
+
+        <div class="project-card">
+            <h3>🏢 社畜生存互動闖關遊戲 (game.html)</h3>
+            <p>結合黑色幽默與前端計時、隨機狀態判斷機制，玩家需消耗 M 幣挑戰「被窩拔河」、「通勤海嘯」與「主管雷達躲避」，通關後解鎖獨家實績貼圖。</p>
+        </div>
+
+        <div class="project-card">
+            <h3>🏪 獨立展區與安全引導 (Convenience / Shopee / Theater / Bookstore)</h3>
+            <p>包含虛擬便利商店（心靈微波展品）、真瞎商品賣場（無加密 USB 數位書引流）、樂園影趣廳（短片放映）及具備心理預期機制的站內中繼說明頁（貼圖館與書店），提供流暢且具同理心的使用者體驗。</p>
+        </div>
+
+
+        <div class="section-title">📬 聯絡與創作傳送門 (Contact & Channels)</div>
+        <div class="project-card" style="background: #f8fafc; border-color: #cbd5e1;">
+            <h3 style="color: #0f172a;">omomo（奧陌陌 / omomo.jc）獨立創作窗口</h3>
+            <p style="color: #334155; margin-bottom: 10px;">
+                歡迎透過以下公開創作平台與站長聯繫或追蹤最新動態：
+            </p>
+            <p style="color: #334155;">
+                • Facebook 專頁：<strong>omomo.jc</strong><br>
+                • 創作者傳送門：<strong>Portaly</strong>（omomo 數位創作）<br>
+                • 長篇與專欄：<strong>方格子 vocus</strong>（時空未知記事）
+            </p>
+        </div>
+
+        <div class="btn-group">
+            <a href="map.html" class="action-btn">🗺️ 進入樂園地圖</a>
+            <a href="index.html" class="action-btn" style="background: #10b981;">🏠 返回大廳</a>
+        </div>
+
+        <footer style="text-align: center; color: #64748b; font-size: 0.85rem; margin-top: 24px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+            — omomo 數位創作
+        </footer>
+
+    </div>
+
+</body>
+</html>

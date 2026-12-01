@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMOMO 虛擬便利商店 - 歐摩摩數位樂園</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #334155;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        /* 🚪 半透明毛玻璃超商自動感應門遮罩（進店開門、離店關門共用） */
+        #autoDoorOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: auto;
+            transition: opacity 0.35s ease;
+        }
+        #autoDoorOverlay.opened {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .door-panel {
+            position: fixed;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(15, 23, 42, 0.55));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 8px solid #f59e0b;
+            transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-top: 32px;
+        }
+        .door-left {
+            left: 0;
+            border-right: 4px solid rgba(255, 255, 255, 0.75);
+            align-items: flex-end;
+            padding-right: 18px;
+            transform: translateX(0);
+        }
+        .door-right {
+            right: 0;
+            border-left: 4px solid rgba(255, 255, 255, 0.75);
+            align-items: flex-start;
+            padding-left: 18px;
+            transform: translateX(0);
+        }
+
+        /* 玻璃門上的台灣超商經典三色橫條貼紙 */
+        .door-stripe {
+            width: 100%;
+            height: 14px;
+            background: linear-gradient(90deg, #f59e0b 0%, #10b981 50%, #ef4444 100%);
+            opacity: 0.92;
+            margin-bottom: 14px;
+        }
+        .door-sticker {
+            background: rgba(255, 255, 255, 0.94);
+            color: #b45309;
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 開門狀態：左右兩扇門往兩側滑開 */
+        #autoDoorOverlay.opened .door-left {
+            transform: translateX(-100%);
+        }
+        #autoDoorOverlay.opened .door-right {
+            transform: translateX(100%);
+        }
+
+        .door-enter-box {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.97);
+            border: 3px solid #f59e0b;
+            border-radius: 24px;
+            padding: 28px 32px;
+            text-align: center;
+            max-width: 380px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        #autoDoorOverlay.opened .door-enter-box {
+            opacity: 0;
+            transform: scale(0.92);
+        }
+        .door-enter-box h2 {
+            margin: 0 0 8px 0;
+            color: #d97706;
+            font-size: 1.35rem;
+        }
+        .door-enter-box p {
+            margin: 0 0 18px 0;
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.55;
+        }
+        .open-door-btn {
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 13px 26px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+            transition: transform 0.12s, background 0.2s;
+        }
+        .open-door-btn:hover { background: #059669; }
+        .open-door-btn:active { transform: scale(0.96); }
+
+        /* 離店謝謝光臨徽章與立刻前往按鈕 */
+        .goodbye-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .goodbye-badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: #b45309;
+            border: 2px solid #f59e0b;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+        .go-now-btn {
+            background: #f59e0b;
+            color: #ffffff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+            transition: background 0.2s, transform 0.1s;
+        }
+        .go-now-btn:hover { background: #d97706; }
+        .go-now-btn:active { transform: scale(0.96); }
+
+        /* 🔥 微波爐加熱倒數與背包通用彈窗 */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 9998;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .modal-card {
+            background: #ffffff;
+            border: 3px solid #f59e0b;
+            border-radius: 24px;
+            padding: 24px 28px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        /* 微波爐爐門視窗 */
+        .microwave-window {
+            background: #1e293b;
+            border: 4px solid #475569;
+            border-radius: 16px;
+            padding: 18px;
+            margin: 14px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 25px rgba(245, 158, 11, 0.45);
+        }
+        .microwave-glow {
+            animation: mwGlow 0.6s infinite alternate;
+        }
+        @keyframes mwGlow {
+            from { box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.35); }
+            to { box-shadow: inset 0 0 36px rgba(251, 191, 36, 0.85); }
+        }
+        .mw-timer {
+            font-family: monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #34d399;
+            letter-spacing: 3px;
+            margin: 6px 0;
+        }
+        .mw-item-name {
+            color: #fef3c7;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        /* 🎒 美食背包清單 */
+        .bag-list {
+            max-height: 260px;
+            overflow-y: auto;
+            text-align: left;
+            margin: 14px 0 18px 0;
+            padding-right: 4px;
+        }
+        .bag-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            font-size: 0.88rem;
+        }
+        .bag-item-name {
+            font-weight: bold;
+            color: #78350f;
+        }
+        .bag-item-count {
+            background: #f59e0b;
+            color: white;
+            font-weight: bold;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .store-container {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            padding: 28px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            border: 3px solid #f59e0b;
+            box-sizing: border-box;
+        }
+
+        /* 頂部超商招牌與錢包列 */
+        .store-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fffbeb;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 2px solid #fde68a;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .store-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #d97706;
+            margin: 0;
+        }
+        .store-subtitle {
+            font-size: 0.85rem;
+            color: #78350f;
+            margin: 4px 0 0 0;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .chime-btn {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #f59e0b;
+            padding: 7px 12px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .chime-btn:hover { background: #fde68a; }
+        .chime-btn:active { transform: scale(0.95); }
+
+        .bag-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+        }
+        .bag-btn:hover { background: #059669; }
+
+        .wallet-badge {
+            background: #f59e0b;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        /* 🛒 商品陳列貨架格線 */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .product-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: #f59e0b;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.18);
+        }
+
+        .product-img-box {
+            width: 100%;
+            height: 180px;
+            background: #f8fafc;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            margin-bottom: 12px;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        .product-img-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .product-tag {
+            display: inline-block;
+            background: #fef3c7;
+            color: #b45309;
+            font-size: 0.72rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            align-self: flex-start;
+        }
+
+        .product-name {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 0 0 6px 0;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: #64748b;
+            line-height: 1.4;
+            margin: 0 0 14px 0;
+            flex: 1;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 12px;
+        }
+
+        .product-price {
+            font-weight: 900;
+            color: #d97706;
+            font-size: 0.95rem;
+        }
+
+        .buy-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .buy-btn:hover { background: #059669; }
+        .buy-btn:active { transform: scale(0.95); }
+
+        .nav-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .back-btn {
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+        .back-btn:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+    <!-- 🚪 半透明毛玻璃超商自動感應門（進店與離店共用） -->
+    <div id="autoDoorOverlay">
+        <div class="door-panel door-left">
+            <div class="door-stripe"></div>
+            <div class="door-sticker" id="doorStickerLeft">24H 營業中</div>
+        </div>
+        <div class="door-panel door-right">
+            <div class="door-stripe"></div>
+            <div class="door-sticker" id="doorStickerRight">歡迎光臨 OMOMO</div>
+        </div>
+        <div class="door-enter-box">
+            <h2 id="doorTitle">🏪 OMOMO 虛擬便利商店</h2>
+            <p id="doorDesc">透過玻璃門已經看得到熱騰騰便當囉！<br>感應門已就緒，推開大門進店吧～</p>
+            <div id="doorActionArea">
+                <button class="open-door-btn" onclick="openStoreDoor()">🚪 推開大門進店</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔥 微波爐加熱倒數彈窗 -->
+    <div id="microwaveModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin:0; color:#d97706;">🔥 超商自助微波爐運轉中</h3>
+            <div class="microwave-window microwave-glow">
+                <div class="mw-item-name" id="mwItemName">已讀村便當</div>
+                <div class="mw-timer" id="mwTimer">00:03</div>
+                <div style="font-size:0.75rem; color:#94a3b8;">嗡嗡嗡～美味正在加熱中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🎒 美食背包清單彈窗 -->
+    <div id="bagModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin:0 0 4px 0; color:#059669;">🎒 我的超商美食背包</h3>
+            <p style="margin:0; font-size:0.8rem; color:#64748b;">今天在 OMOMO 超商掃貨的戰利品都在這！</p>
+            <div class="bag-list" id="bagListContainer"></div>
+            <button class="back-btn" style="background:#10b981; width:100%;" onclick="closeBagModal()">收起背包</button>
+        </div>
+    </div>
+
+    <div class="store-container">
+        <!-- 超商頂部招牌 -->
+        <div class="store-header">
+            <div>
+                <h1 class="store-title">🏪 OMOMO 虛擬便利商店</h1>
+                <p class="store-subtitle">24H 營業中・專治各種已讀不回與社畜飢餓症候群</p>
+            </div>
+            <div class="header-right">
+                <button class="chime-btn" onclick="playDoorChime('enter')">🔔 叮咚門鈴</button>
+                <button class="bag-btn" onclick="openBagModal()">🎒 美食背包 (<span id="bagTotal">0</span>)</button>
+                <div class="wallet-badge">
+                    🪙 錢包：<span id="mcoins">0</span> M幣
+                </div>
+            </div>
+        </div>
+
+        <!-- 🛒 商品貨架區（圖片統一放在 products/ 資料夾） -->
+        <div class="product-grid">
+
+            <!-- 1. 已讀打拋豬肉飯（2 M幣・需微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9782 2.jpg" alt="已讀打拋豬肉飯"></div>
+                <span class="product-tag">🔥 超商嚴選・需要微波</span>
+                <h3 class="product-name">已讀打拋豬肉飯</h3>
+                <p class="product-desc">微辣打拋豬搭配完美半熟太陽蛋，就像對方已讀你卻依然火辣辣的心情。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 2 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('已讀打拋豬肉飯', 2, true, '叮！微波完成！太陽蛋療癒了你被已讀不回的心靈。')">立即微波 ➔</button>
+                </div>
+            </div>
+
+            <!-- 2. 已讀村便當（2 M幣・需微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9534.PNG" alt="已讀村便當"></div>
+                <span class="product-tag">🍱 經典招牌・微波專用</span>
+                <h3 class="product-name">已讀村便當</h3>
+                <p class="product-desc">厚切滷控肉、香腸、炸雞塊與滷蛋，把所有沒說出口的委屈通通吃進肚子裡。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 2 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('已讀村便當', 2, true, '叮！經典控肉香氣四溢，滿血復活繼續面對明天！')">立即微波 ➔</button>
+                </div>
+            </div>
+
+            <!-- 3. 已讀村酸菜牛肉麵（3 M幣・需微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9752.PNG" alt="已讀村酸菜牛肉麵"></div>
+                <span class="product-tag">🍜 豪華加料・加熱3-4分鐘</span>
+                <h3 class="product-name">已讀村酸菜牛肉麵</h3>
+                <p class="product-desc">大塊厚切牛腱肉加上滿滿靈魂酸菜，酸爽滋味專治生活裡的各種心酸。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 3 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('已讀村酸菜牛肉麵', 3, true, '叮！熱騰騰的牛肉湯頭暖胃又暖心！')">立即微波 ➔</button>
+                </div>
+            </div>
+
+            <!-- 4. 牛肉村咖哩飯（2 M幣・需微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9753.PNG" alt="牛肉村咖哩飯"></div>
+                <span class="product-tag">🍛 濃厚熟成・微波專用</span>
+                <h3 class="product-name">牛肉村咖哩飯</h3>
+                <p class="product-desc">慢火熬煮濃郁咖哩醬汁與大塊燉牛肉，白飯殺手讓你忘記時間流逝。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 2 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('牛肉村咖哩飯', 2, true, '叮！濃郁咖哩香氣撲鼻，瞬間治癒所有選擇困難！')">立即微波 ➔</button>
+                </div>
+            </div>
+
+            <!-- 5. 已讀蝦仁炒麵（2 M幣・需微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9759.PNG" alt="已讀蝦仁炒麵"></div>
+                <span class="product-tag">🦐 大隻鮮蝦・需要微波</span>
+                <h3 class="product-name">已讀蝦仁炒麵</h3>
+                <p class="product-desc">彈牙大蝦仁搭配大火快炒醬香麵條，就算被已讀也要吃得豪華體面。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 2 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('已讀蝦仁炒麵', 2, true, '叮！鮮甜蝦仁配醬香炒麵，爽度破表！')">立即微波 ➔</button>
+                </div>
+            </div>
+
+            <!-- 6. 收到蕃茄蛋炒飯（1 M幣・需微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9760.PNG" alt="收到蕃茄蛋炒飯"></div>
+                <span class="product-tag">🍅 總算回覆・加熱3-4分鐘</span>
+                <h3 class="product-name">收到蕃茄蛋炒飯</h3>
+                <p class="product-desc">酸甜蕃茄與金黃滑蛋粒粒分明，就像終於等到對方回了一句「收到！」的感動。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 1 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('收到蕃茄蛋炒飯', 1, true, '叮！收到！酸甜開胃的蛋炒飯已送達您的胃袋！')">立即微波 ➔</button>
+                </div>
+            </div>
+
+            <!-- 7. OMOMO 已讀炸醬麵（1 M幣・免微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/5241.png" alt="OMOMO 已讀炸醬麵"></div>
+                <span class="product-tag">🥢 國民宵夜・乾麵附湯</span>
+                <h3 class="product-name">OMOMO 已讀炸醬麵</h3>
+                <p class="product-desc">經典一麵兩吃，濃郁豆瓣炸醬配上一碗熱清湯，深夜加班的最佳戰友。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 1 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('OMOMO 已讀炸醬麵', 1, false, '熱水沖泡三分鐘，乾麵配熱湯就是深夜最高享受！')">泡一碗 ➔</button>
+                </div>
+            </div>
+
+            <!-- 8. OMOMO 已讀肉醬罐頭（1 M幣・免微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9551.jpg" alt="OMOMO 已讀肉醬罐頭"></div>
+                <span class="product-tag">🥫 防災必備・拌麵神物</span>
+                <h3 class="product-name">OMOMO 已讀肉醬</h3>
+                <p class="product-desc">拉環一開就能配三碗白飯，保存期限超長，比某些人的承諾還可靠。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 1 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('OMOMO 已讀肉醬罐頭', 1, false, '咔噠一聲打開拉環，古早味肉醬香氣瞬間佔領房間！')">開罐享用 ➔</button>
+                </div>
+            </div>
+
+            <!-- 9. 已讀思樂冰（3 M幣・免微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9761.PNG" alt="已讀思樂冰"></div>
+                <span class="product-tag">🥤 限量特調・酷涼消暑</span>
+                <h3 class="product-name">Omomo 已讀思樂冰</h3>
+                <p class="product-desc">紅藍紫三色特調冰沙，一口吸下去腦袋瞬間凍結，讓心冷得剛剛好。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 3 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('已讀思樂冰', 3, false, '咕嚕嚕～冰涼暢快，所有煩躁瞬間降溫！')">來一杯 ➔</button>
+                </div>
+            </div>
+
+            <!-- 10. 已讀香草冰淇淋（2 M幣・免微波） -->
+            <div class="product-card">
+                <div class="product-img-box"><img src="products/IMG_9763.PNG" alt="已讀香草冰淇淋"></div>
+                <span class="product-tag">🍨 冷凍專用・精選香草籽</span>
+                <h3 class="product-name">已讀村香草冰淇淋</h3>
+                <p class="product-desc">看得到滿滿天然香草籽，綿密香甜融化在嘴裡，給自己一點甜甜的獎勵。</p>
+                <div class="product-footer">
+                    <span class="product-price">🪙 2 M幣</span>
+                    <button class="buy-btn" onclick="buyItem('已讀村香草冰淇淋', 2, false, '濃郁香草奶香在舌尖化開，心情瞬間變甜了！')">來一球 ➔</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部導航（點擊時響起叮咚聲、關上感應門並顯示「謝謝光臨」再跳轉） -->
+        <div class="nav-footer">
+            <button onclick="leaveStore('map.html')" class="back-btn">⬅ 返回樂園地圖</button>
+            <button onclick="leaveStore('index.html')" class="back-btn" style="background: #f59e0b;">🏠 返回大廳充能</button>
+        </div>
+    </div>
+
+    <script>
+        let mcoins = parseInt(localStorage.getItem('omomo_m_coins')) || 0;
+        let storeBag = JSON.parse(localStorage.getItem('omomo_store_bag') || '{}');
+
+        document.getElementById('mcoins').innerText = mcoins;
+        updateBagBadge();
+
+        const storeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // 🚪 超商感應門「叮咚」門鈴
+        function playDoorChime(type = 'enter') {
+            if (storeAudioCtx.state === 'suspended') {
+                storeAudioCtx.resume();
+            }
+
+            const now = storeAudioCtx.currentTime;
+            const osc1 = storeAudioCtx.createOscillator();
+            const osc2 = storeAudioCtx.createOscillator();
+            const gain1 = storeAudioCtx.createGain();
+            const gain2 = storeAudioCtx.createGain();
+
+            osc1.type = 'sine';
+            osc2.type = 'sine';
+
+            if (type === 'enter') {
+                // 進店：清脆「叮 (Mi) - 咚 (Do)」
+                osc1.frequency.setValueAtTime(659.25, now);
+                osc2.frequency.setValueAtTime(523.25, now + 0.25);
+            } else {
+                // 離店：輕快「咚 (Do) - 叮 (Mi)」
+                osc1.frequency.setValueAtTime(523.25, now);
+                osc2.frequency.setValueAtTime(659.25, now + 0.22);
+            }
+
+            gain1.gain.setValueAtTime(0.25, now);
+            gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+            gain2.gain.setValueAtTime(0.001, now);
+            gain2.gain.setValueAtTime(0.25, now + 0.25);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+            osc1.connect(gain1);
+            gain1.connect(storeAudioCtx.destination);
+            osc2.connect(gain2);
+            gain2.connect(storeAudioCtx.destination);
+
+            osc1.start(now);
+            osc1.stop(now + 0.5);
+
+            osc2.start(now + 0.25);
+            osc2.stop(now + 0.9);
+        }
+
+        // 💰 收銀機結帳「叮！」音效
+        function playRegisterSound() {
+            if (storeAudioCtx.state === 'suspended') {
+                storeAudioCtx.resume();
+            }
+            const now = storeAudioCtx.currentTime;
+            const osc = storeAudioCtx.createOscillator();
+            const gain = storeAudioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1046.5, now);
+            osc.frequency.setValueAtTime(1318.5, now + 0.08);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.connect(gain);
+            gain.connect(storeAudioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+        }
+
+        // 🔥 微波爐運轉嗡嗡聲 (3秒) + 完成「叮！」一聲
+        function playMicrowaveSound(durationSec = 3) {
+            if (storeAudioCtx.state === 'suspended') {
+                storeAudioCtx.resume();
+            }
+            const now = storeAudioCtx.currentTime;
+
+            const humOsc = storeAudioCtx.createOscillator();
+            const humGain = storeAudioCtx.createGain();
+            humOsc.type = 'sawtooth';
+            humOsc.frequency.setValueAtTime(110, now);
+            humGain.gain.setValueAtTime(0.04, now);
+            humGain.gain.setValueAtTime(0.04, now + durationSec - 0.1);
+            humGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+            humOsc.connect(humGain);
+            humGain.connect(storeAudioCtx.destination);
+            humOsc.start(now);
+            humOsc.stop(now + durationSec);
+
+            const dingOsc = storeAudioCtx.createOscillator();
+            const dingGain = storeAudioCtx.createGain();
+            dingOsc.type = 'sine';
+            dingOsc.frequency.setValueAtTime(1567.98, now + durationSec);
+            dingGain.gain.setValueAtTime(0.001, now);
+            dingGain.gain.setValueAtTime(0.28, now + durationSec);
+            dingGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec + 0.9);
+            dingOsc.connect(dingGain);
+            dingGain.connect(storeAudioCtx.destination);
+            dingOsc.start(now + durationSec);
+            dingOsc.stop(now + durationSec + 0.95);
+        }
+
+        // 🚪 進店：推開半透明毛玻璃感應門
+        async function openStoreDoor() {
+            if (storeAudioCtx.state === 'suspended') {
+                await storeAudioCtx.resume();
+            }
+            playDoorChime('enter');
+            const overlay = document.getElementById('autoDoorOverlay');
+            overlay.classList.add('opened');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 1150);
+        }
+
+        // 🚪 離店：慢速關門、響起離店叮咚並留足時間看「謝謝光臨」告示，也可點「立刻前往 ➔」
+        let isLeaving = false;
+        let leaveTimerId = null;
+
+        function goTargetNow(targetUrl) {
+            if (leaveTimerId) {
+                clearTimeout(leaveTimerId);
+                leaveTimerId = null;
+            }
+            window.location.href = targetUrl;
+        }
+
+        async function leaveStore(targetUrl) {
+            if (isLeaving) return;
+            isLeaving = true;
+
+            if (storeAudioCtx.state === 'suspended') {
+                await storeAudioCtx.resume();
+            }
+
+            // 1. 先將門板與告示牌切換成「謝謝光臨」離店狀態
+            document.getElementById('doorStickerLeft').innerText = '謝謝光臨';
+            document.getElementById('doorStickerRight').innerText = '歡迎下次再來';
+            document.getElementById('doorTitle').innerText = '🙏 謝謝光臨 OMOMO 超商！';
+            document.getElementById('doorDesc').innerHTML = '自動感應門緩緩關閉中，請稍候...<br>祝您今天不被已讀、能量滿滿！';
+            document.getElementById('doorActionArea').innerHTML = `
+                <div class="goodbye-controls">
+                    <span class="goodbye-badge">🚪 感應門已關閉・謝謝光臨</span>
+                    <button class="go-now-btn" onclick="goTargetNow('${targetUrl}')">立刻前往 ➔</button>
+                </div>
+            `;
+
+            // 2. 顯示遮罩並讓左右兩扇門平緩滑動合攏
+            const overlay = document.getElementById('autoDoorOverlay');
+            overlay.style.display = 'flex';
+            void overlay.offsetWidth;
+            overlay.classList.remove('opened');
+
+            // 3. 響起離店門鈴聲
+            playDoorChime('leave');
+
+            // 4. 等關門（1.1s）完成並留出約 1.2 秒看清楚告示（共 2300ms）後再自動跳轉
+            leaveTimerId = setTimeout(() => {
+                window.location.href = targetUrl;
+            }, 2300);
+        }
+
+        // 🎒 更新美食背包數量與存檔
+        function addToBag(itemName) {
+            storeBag[itemName] = (storeBag[itemName] || 0) + 1;
+            localStorage.setItem('omomo_store_bag', JSON.stringify(storeBag));
+            updateBagBadge();
+        }
+
+        function updateBagBadge() {
+            const total = Object.values(storeBag).reduce((sum, n) => sum + n, 0);
+            document.getElementById('bagTotal').innerText = total;
+        }
+
+        function openBagModal() {
+            const container = document.getElementById('bagListContainer');
+            const entries = Object.entries(storeBag);
+            if (entries.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:24px 0;">背包還是空的喔，快去挑個便當或思樂冰吧！</div>';
+            } else {
+                container.innerHTML = entries.map(([name, count]) => `
+                    <div class="bag-item">
+                        <span class="bag-item-name">🛍️ ${name}</span>
+                        <span class="bag-item-count">x ${count}</span>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('bagModal').style.display = 'flex';
+        }
+
+        function closeBagModal() {
+            document.getElementById('bagModal').style.display = 'none';
+        }
+
+        // 🛒 購買結帳
+        function buyItem(itemName, cost, needMicrowave, successMsg) {
+            if (mcoins < cost) {
+                alert(`🪙 M幣不足！購買【${itemName}】需要 ${cost} M幣。\n請先返回大廳點擊【歐摩摩之光】充能賺取 M 幣喔！`);
+                return;
+            }
+
+            mcoins -= cost;
+            localStorage.setItem('omomo_m_coins', mcoins);
+            document.getElementById('mcoins').innerText = mcoins;
+            addToBag(itemName);
+
+            if (needMicrowave) {
+                const mwModal = document.getElementById('microwaveModal');
+                const mwTimer = document.getElementById('mwTimer');
+                document.getElementById('mwItemName').innerText = `🔥 ${itemName}`;
+                mwModal.style.display = 'flex';
+
+                let sec = 3;
+                mwTimer.innerText = `00:0${sec}`;
+                playMicrowaveSound(3);
+
+                const timerId = setInterval(() => {
+                    sec -= 1;
+                    if (sec > 0) {
+                        mwTimer.innerText = `00:0${sec}`;
+                    } else {
+                        clearInterval(timerId);
+                        mwTimer.innerText = 'DONE!';
+                        setTimeout(() => {
+                            mwModal.style.display = 'none';
+                            alert(`🎉 結帳並加熱完成：【${itemName}】\n已收進您的「美食背包」！\n\n${successMsg}`);
+                        }, 450);
+                    }
+                }, 1000);
+            } else {
+                playRegisterSound();
+                setTimeout(() => {
+                    alert(`🎉 結帳成功：【${itemName}】\n已收進您的「美食背包」！\n\n${successMsg}`);
+                }, 120);
+            }
+        }
+    </script>
+</body>
+</html>

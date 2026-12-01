@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歐摩摩數位樂園 - 大廳入口 v7.5｜7級高密積木冰球主燈版</title>
+    
+    <!-- 📊 Cloudflare 訪客數據追蹤 -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "YOUR_CLOUDFLARE_TOKEN"}'></script>
+
+    <style>
+        /* 🌌 網頁背景：左側夜間沉穩、右側晨光溫暖的雙色漸層氛圍 */
+        body {
+            background: linear-gradient(135deg, #191411 0%, #261d19 40%, #fef3c7 100%);
+            color: #5c4033;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 🎮 中間遊戲主卡片容器 */
+        .container {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            padding: 20px 24px;
+            border-radius: 24px;
+            box-shadow: 0 16px 42px rgba(0, 0, 0, 0.42);
+            width: 440px;
+            max-width: 92vw;
+            text-align: center;
+            border: 2px solid #f3e8ff;
+            position: relative;
+            z-index: 10;
+            margin: 24px auto;
+        }
+
+        /* 👈👉 左右兩側去背動態角色 */
+        .side-art {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 210px;
+            z-index: 25;
+            pointer-events: none;
+        }
+        .left-art { left: -135px; }
+        .right-art { right: -135px; }
+
+        .side-art img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.6));
+            border-radius: 16px;
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(-50%) translateY(0); }
+            50% { transform: translateY(-50%) translateY(-10px); }
+        }
+        .floating-img {
+            animation: floatAnim 4s ease-in-out infinite;
+        }
+
+        @media (max-width: 980px) {
+            .side-art { display: none; }
+        }
+
+        /* 頂部 HUD */
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fffbeb;
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #fde68a;
+            font-size: 0.78rem;
+        }
+        .hud-title { font-weight: bold; color: #d97706; }
+        .hud-right { display: flex; gap: 5px; align-items: center; }
+        .login-btn, .backpack-btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.74rem;
+            font-weight: bold;
+        }
+        .login-btn:hover, .backpack-btn:hover { background: #d97706; }
+
+        h1 { font-size: 1.32rem; margin: 0 0 6px 0; color: #d97706; }
+
+        /* 🔮 冰晶球主燈舞台（內嵌高密 3D 積木 OMOMO，高階可破界懸浮） */
+        .ice-stage {
+            position: relative;
+            width: 100%;
+            height: 235px;
+            margin: 8px auto 10px auto;
+            border-radius: 20px;
+            background: radial-gradient(circle at 50% 50%, #162238 0%, #070910 82%);
+            box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.88), 0 8px 22px rgba(0, 0, 0, 0.22);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: box-shadow 0.35s ease, background 0.45s ease;
+        }
+
+        #iceCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .stage-hud-top {
+            position: absolute;
+            top: 9px;
+            left: 11px;
+            right: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            font-size: 0.72rem;
+            font-weight: 800;
+            z-index: 5;
+        }
+
+        .level-pill {
+            background: rgba(10, 15, 28, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #7dd3fc;
+            padding: 3px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            backdrop-filter: blur(4px);
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .rpm-pill {
+            background: rgba(10, 15, 28, 0.78);
+            color: #cbd5e1;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .stage-hint {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: rgba(226, 232, 240, 0.85);
+            background: rgba(9, 11, 18, 0.68);
+            padding: 2px 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 5;
+        }
+
+        /* 7 級光彩階梯指示點 */
+        .level-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+        .l-dot {
+            width: 34px;
+            height: 6px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            transition: all 0.25s ease;
+        }
+
+        .coin-badge {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #d97706;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .comic-bubble {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 9px 12px;
+            font-size: 0.82rem;
+            margin: 10px 0 12px 0;
+            text-align: left;
+            border-radius: 8px;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            color: #78350f;
+            line-height: 1.42;
+        }
+
+        /* 🎛️ 原本兩層全寬按鍵樣式 */
+        .btn {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            font-size: 0.96rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.34);
+            transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
+            width: 100%;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            box-sizing: border-box;
+        }
+        .btn:active { transform: scale(0.96); }
+
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(92, 64, 51, 0.72);
+            border-radius: 24px;
+            justify-content: center;
+            align-items: center;
+            z-index: 30;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            width: 82%;
+            text-align: left;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        .inventory-slot {
+            background: #fffbeb;
+            border: 1px dashed #f59e0b;
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        .version-footer {
+            margin-top: 12px;
+            font-size: 0.7rem;
+            color: #8c7355;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🎮 中間遊戲主卡片容器 -->
+    <div class="container">
+
+        <!-- 👈 左側動態裝飾角色 -->
+        <div class="side-art left-art">
+            <img src="left-char.png" alt="OMOMO左側角色" class="floating-img">
+        </div>
+
+        <!-- 👉 右側動態裝飾角色 -->
+        <div class="side-art right-art">
+            <img src="right-char.png" alt="OMOMO右側角色" class="floating-img">
+        </div>
+
+        <!-- 頂部頭銜、身分登入與背包 -->
+        <div class="hud-header">
+            <div>
+                <span class="hud-title" id="playerTitle">【歐摩摩光之實習生】</span>
+                <div style="font-size: 0.74rem; color: #8c7355; margin-top:2px;">公民身分: <span id="citizenId">未登入</span> | 搜集貼圖: <span id="assetCount">0</span>/3</div>
+            </div>
+            <div class="hud-right">
+                <button class="login-btn" onclick="openLoginModal()">🔑 登入</button>
+                <button class="backpack-btn" onclick="toggleBackpack()">🎒 貼圖簿</button>
+            </div>
+        </div>
+
+        <!-- 大廳入口：7 級高密積木冰晶球 OMOMO 主燈共振 -->
+        <div id="screen-lobby">
+            <h1>歐摩摩數位樂園</h1>
+
+            <!-- 🔮 冰晶球主燈舞台（內嵌 9x13 高密積木 3D OMOMO，7 級漸進放大、高階可破界懸浮） -->
+            <div class="ice-stage" id="iceStage" onclick="triggerIcePulse()" title="點擊冰球或下方按鈕注入共振">
+                <canvas id="iceCanvas" width="392" height="235"></canvas>
+                <div class="stage-hud-top">
+                    <span class="level-pill" id="levelPill">Lv.1 靜謐冰藍</span>
+                    <span class="rpm-pill" id="spinBadge">360° 平穩呼吸自轉</span>
+                </div>
+                <div class="stage-hint" id="stageHint">每按 1 次轉 3 圈・7 級漸進升階・滿 7 級送 1 M 幣</div>
+            </div>
+
+            <!-- 7 級光彩指示燈條 -->
+            <div class="level-dots" id="levelDots">
+                <div class="l-dot" id="dot1"></div>
+                <div class="l-dot" id="dot2"></div>
+                <div class="l-dot" id="dot3"></div>
+                <div class="l-dot" id="dot4"></div>
+                <div class="l-dot" id="dot5"></div>
+                <div class="l-dot" id="dot6"></div>
+                <div class="l-dot" id="dot7"></div>
+            </div>
+
+            <div>
+                <span class="coin-badge">🪙 樂園 M 幣餘額：<span id="mcoins">0</span> 枚</span>
+            </div>
+
+            <div class="comic-bubble" id="statusLobby">冰球內的高密積木 OMOMO 正進行 360° 緩慢呼吸自轉。每次按鍵轉 3 圈並升 1 級，7 級漸進放大更立體明亮！</div>
+
+            <!-- 🎛️ 原本兩層全寬操作按鍵 -->
+            <button class="btn" id="pulseBtn" style="background: linear-gradient(90deg, #0284c7, #0ea5e9);" onclick="triggerIcePulse()">🔮 注入冰球共振（+3 圈 / 升 1 級光彩）</button>
+
+            <a href="map.html" class="btn" style="background: #10b981; margin-top: 8px; text-decoration:none;">🗺️ 進入樂園地圖總覽 ➔</a>
+
+            <div style="margin-top: 11px; font-size: 0.74rem; color: #8c7355; font-weight: bold;">
+                🌐 樂園全球總訪客數：<span id="globalCounter">讀取中...</span> 人
+            </div>
+        </div>
+
+        <!-- 背包視窗 -->
+        <div class="modal" id="backpackModal">
+            <div class="modal-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <b style="color: #d97706;">我的獨家貼圖簿</b>
+                    <button onclick="toggleBackpack()" style="border:none; background:none; cursor:pointer; font-size:1rem;">✕</button>
+                </div>
+                <div style="font-size: 0.75rem; color: #8c7355; margin-bottom: 10px;">極限通關搜集到的傳奇實績素材：</div>
+                <div class="inventory-slot">
+                    <b>神級盲按鬧鐘貼圖</b><br><span style="font-size: 0.70rem; color: #047857;" id="slot1">狀態：尚未獲得</span>
+                </div>
+                <div class="inventory-slot">
+                    <b>全勤保衛徽章貼圖</b><br><span style="font-size: 0.70rem; color: #047857;" id="slot2">狀態：尚未獲得</span>
+                </div>
+                <div class="inventory-slot">
+                    <b>辦公室裝忙證書（極限特製）</b><br><span style="font-size: 0.70rem; color: #047857;" id="slot3">狀態：尚未獲得</span>
+                </div>
+                <div style="margin-top: 14px; text-align: center;">
+                    <button class="backpack-btn" style="padding: 8px 20px; display:inline-flex;" onclick="toggleBackpack()">關閉貼圖簿</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 身分登入彈跳視窗 -->
+        <div class="modal" id="loginModal">
+            <div class="modal-content" style="text-align: center;">
+                <b style="color: #d97706; font-size: 1.1rem;">🔑 公民身分登入 / 重置</b>
+                <div style="font-size: 0.8rem; color: #8c7355; margin: 10px 0;">輸入您的專屬公民代號或暱稱，與您的 M 幣錢包綁定：</div>
+                <input type="text" id="citizenInput" placeholder="例如：南寮極限玩家" style="width: 100%; padding: 10px; border: 1px solid #f59e0b; border-radius: 8px; box-sizing: border-box; margin-bottom: 14px; font-size: 0.9rem;">
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" style="background: #10b981; padding: 10px;" onclick="saveCitizenLogin()">確認登入 / 切換</button>
+                    <button class="btn" style="background: #9ca3af; padding: 10px;" onclick="openLoginModal()">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🛠️ 角落版本浮水印 -->
+        <div class="version-footer">🛠️ index.html v7.5 7級高密積木冰球版 | 📅 2026-11-29</div>
+
+    </div>
+
+    <script>
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        const GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycbx8nRA-H3WmtcdMApVi3GDtkk46rDybWIjb76Rps8Z2ipK2WZxB_iuxFy1WenCWCU8/exec";
+
+        function fetchGlobalCount() {
+            if (GOOGLE_SHEET_API.includes("你的")) return;
+            fetch(GOOGLE_SHEET_API)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('globalCounter').innerText = data.count;
+                })
+                .catch(() => {
+                    document.getElementById('globalCounter').innerText = "1+";
+                });
+        }
+
+        // 🎵 冰晶球共振音效（隨等級 1~7 升高音階，達 7 級滿載播放獎勵和弦）
+        function playCrystalSound(level, isReward = false) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+
+                if (isReward) {
+                    const freqs = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                    freqs.forEach((f, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+                        gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+                        gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.07 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.46);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.07);
+                        osc.stop(now + idx * 0.07 + 0.48);
+                    });
+                    return;
+                }
+
+                const scale = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 880.00];
+                const baseFreq = scale[Math.min(6, Math.max(0, level - 1))];
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, now + 0.14);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.19);
+            } catch (e) {}
+        }
+
+        function playUiClick() {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.07);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } catch (e) {}
+        }
+
+        // 📊 玩家資料狀態
+        let state = {
+            title: "【OMOMO光之實習生】",
+            assets: parseInt(localStorage.getItem('omomo_assets')) || 0,
+            citizen: localStorage.getItem('omomo_citizen') || "未登入",
+            mcoins: parseInt(localStorage.getItem('omomo_m_coins')) || 0
+        };
+
+        // 🔮 冰晶球主燈 7 級漸進光彩設定（放大步幅更平緩細膩，7 級滿載送 1 M 幣，高階可破界懸浮）
+        const ICE_LEVELS = [
+            {
+                lv: 1,
+                name: "Lv.1 靜謐冰藍",
+                primary: "#38bdf8",
+                sideColor: "#0284c7",
+                backColor: "#0369a1",
+                faceColor: "#e0f2fe",
+                glow: "rgba(56, 189, 248, 0.46)",
+                bgTop: "#13243b",
+                textScale: 0.44,
+                extrudeZ: 0.16,
+                brightness: 0.65,
+                msg: "冰球在靜謐冰藍中緩慢呼吸，精細積木拼成的立體 OMOMO 正於球心低調自轉。"
+            },
+            {
+                lv: 2,
+                name: "Lv.2 晨光翡翠",
+                primary: "#34d399",
+                sideColor: "#059669",
+                backColor: "#065f46",
+                faceColor: "#ecfdf5",
+                glow: "rgba(52, 211, 153, 0.54)",
+                bgTop: "#0f312b",
+                textScale: 0.56,
+                extrudeZ: 0.24,
+                brightness: 0.72,
+                msg: "冰球加速旋轉 3 圈！翡翠光暈流轉，高密積木 OMOMO 緩緩放大並展現立體輪廓。"
+            },
+            {
+                lv: 3,
+                name: "Lv.3 天空蔚藍",
+                primary: "#60a5fa",
+                sideColor: "#2563eb",
+                backColor: "#1d4ed8",
+                faceColor: "#eff6ff",
+                glow: "rgba(96, 165, 250, 0.62)",
+                bgTop: "#12264a",
+                textScale: 0.70,
+                extrudeZ: 0.33,
+                brightness: 0.79,
+                msg: "蔚藍晶光躍動，每一塊細緻積木的稜角更加分明，360° 旋轉層次漸漸清晰。"
+            },
+            {
+                lv: 4,
+                name: "Lv.4 幻夢紫晶",
+                primary: "#c084fc",
+                sideColor: "#7e22ce",
+                backColor: "#581c87",
+                faceColor: "#faf5ff",
+                glow: "rgba(192, 132, 252, 0.70)",
+                bgTop: "#281540",
+                textScale: 0.86,
+                extrudeZ: 0.43,
+                brightness: 0.86,
+                msg: "紫晶能量持續累積！立體 OMOMO 開始貼近冰球邊界，厚實積木結構愈發立體。"
+            },
+            {
+                lv: 5,
+                name: "Lv.5 熾烈琥珀",
+                primary: "#fbbf24",
+                sideColor: "#d97706",
+                backColor: "#92400e",
+                faceColor: "#fffbeb",
+                glow: "rgba(251, 191, 36, 0.78)",
+                bgTop: "#3b240b",
+                textScale: 1.05,
+                extrudeZ: 0.54,
+                brightness: 0.92,
+                msg: "金黃琥珀光芒流轉！巨大立體 OMOMO 正式突破冰球邊界，向四周擴散光彩。"
+            },
+            {
+                lv: 6,
+                name: "Lv.6 霓虹緋紅",
+                primary: "#fb7185",
+                sideColor: "#e11d48",
+                backColor: "#9f1239",
+                faceColor: "#fff1f2",
+                glow: "rgba(251, 113, 133, 0.88)",
+                bgTop: "#401022",
+                textScale: 1.28,
+                extrudeZ: 0.66,
+                brightness: 0.97,
+                msg: "緋紅極光逼近最終階級！超巨型立體 OMOMO 破球懸浮，再按 1 次即達 7 級滿載！"
+            },
+            {
+                lv: 7,
+                name: "Lv.7 虹彩超新星",
+                primary: "#fde047",
+                sideColor: "#ec4899",
+                backColor: "#86198f",
+                faceColor: "#ffffff",
+                glow: "rgba(253, 224, 71, 0.98)",
+                bgTop: "#3e1745",
+                textScale: 1.52,
+                extrudeZ: 0.80,
+                brightness: 1.0,
+                msg: "✨ 冰球主燈達第 7 級虹彩滿載！巨大立體 OMOMO 耀眼綻放並響起和弦，獲得 1 枚【樂園 M 幣】！"
+            }
+        ];
+
+        // 🧱 高密度 9x13 積木點陣字體（積木數量更多、字形更圓潤完整與立體）
+        const GLYPHS_9x13 = {
+            'O': [
+                "001111100",
+                "011111110",
+                "111000111",
+                "110000011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "111000111",
+                "011111110",
+                "001111100",
+                "000000000"
+            ],
+            'M': [
+                "110000011",
+                "111000111",
+                "111101111",
+                "110111011",
+                "110010011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "110000011",
+                "000000000"
+            ]
+        };
+
+        const WORD_STR = "OMOMO";
+        const VOXELS = [];
+        (function buildHighDensityVoxels() {
+            const charW = 9;
+            const charH = 13;
+            const gap = 2.0;
+            const totalCols = WORD_STR.length * charW + (WORD_STR.length - 1) * gap;
+            const offsetX = -totalCols / 2;
+            const offsetY = -charH / 2;
+
+            for (let cIdx = 0; cIdx < WORD_STR.length; cIdx++) {
+                const grid = GLYPHS_9x13[WORD_STR[cIdx]];
+                const baseCol = offsetX + cIdx * (charW + gap);
+                for (let r = 0; r < charH; r++) {
+                    for (let c = 0; c < charW; c++) {
+                        if (grid[r][c] === '1') {
+                            VOXELS.push({
+                                x0: baseCol + c,
+                                x1: baseCol + c + 0.94,
+                                y0: offsetY + r,
+                                y1: offsetY + r + 0.94,
+                                topOpen: r === 0 || grid[r - 1][c] === '0',
+                                botOpen: r === charH - 1 || grid[r + 1][c] === '0',
+                                leftOpen: c === 0 || grid[r][c - 1] === '0',
+                                rightOpen: c === charW - 1 || grid[r][c + 1] === '0'
+                            });
+                        }
+                    }
+                }
+            }
+        })();
+
+        // 🧊 冰晶球物理旋轉、呼吸、休眠與平滑補間狀態
+        let iceState = {
+            level: 1,
+            angleY: 0,
+            pendingSpinRad: 0,
+            baseIdleSpeed: 0.65,
+            lastPressTime: Date.now(),
+            lastTickTime: performance.now(),
+            lastDecayStep: Date.now(),
+            rewardFlash: 0,
+            isDormant: false,
+            smoothScale: 0.44,
+            smoothDepth: 0.16,
+            smoothBright: 0.65
+        };
+
+        const SPHERE_RINGS = [-0.72, -0.38, 0, 0.38, 0.72];
+        const SPHERE_MERIDIANS = 8;
+
+        function updateHUD() {
+            if (state.citizen !== "未登入") {
+                document.getElementById('playerTitle').innerText = `【${state.citizen}・光之開荒者】`;
+            } else {
+                document.getElementById('playerTitle').innerText = state.title;
+            }
+            document.getElementById('assetCount').innerText = state.assets;
+            document.getElementById('mcoins').innerText = state.mcoins;
+            document.getElementById('citizenId').innerText = state.citizen;
+
+            if (state.assets >= 1) document.getElementById('slot1').innerHTML = "狀態：<b>已解鎖獨家貼圖</b>";
+            if (state.assets >= 2) document.getElementById('slot2').innerHTML = "狀態：<b>已解鎖獨家貼圖</b>";
+            if (state.assets >= 3) document.getElementById('slot3').innerHTML = "狀態：<b>已解鎖終極貼圖</b>";
+        }
+
+        function updateLevelUI(customMsg = null) {
+            const cfg = ICE_LEVELS[iceState.level - 1];
+            const pill = document.getElementById('levelPill');
+            const stage = document.getElementById('iceStage');
+            const btn = document.getElementById('pulseBtn');
+
+            if (iceState.isDormant) {
+                pill.innerText = "休眠微光・等待喚醒";
+                pill.style.color = "#94a3b8";
+                pill.style.borderColor = "rgba(148, 163, 184, 0.25)";
+                stage.style.background = "radial-gradient(circle at 50% 50%, #0f172a 0%, #05070c 84%)";
+                stage.style.boxShadow = "inset 0 0 32px rgba(0,0,0,0.92)";
+            } else {
+                pill.innerText = cfg.name;
+                pill.style.color = cfg.primary;
+                pill.style.borderColor = cfg.primary;
+                stage.style.background = `radial-gradient(circle at 50% 50%, ${cfg.bgTop} 0%, #06080e 82%)`;
+                stage.style.boxShadow = `inset 0 0 28px rgba(0,0,0,0.82), 0 0 ${10 + iceState.level * 4}px ${cfg.glow}`;
+            }
+
+            btn.style.background = `linear-gradient(90deg, ${cfg.sideColor}, ${cfg.primary})`;
+            btn.style.boxShadow = `0 4px 14px ${cfg.glow}`;
+
+            for (let i = 1; i <= 7; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                if (!iceState.isDormant && i <= iceState.level) {
+                    const dCfg = ICE_LEVELS[i - 1];
+                    dot.style.background = dCfg.primary;
+                    dot.style.boxShadow = `0 0 8px ${dCfg.primary}`;
+                } else {
+                    dot.style.background = "#e2e8f0";
+                    dot.style.boxShadow = "none";
+                }
+            }
+
+            if (customMsg) {
+                document.getElementById('statusLobby').innerText = customMsg;
+            }
+        }
+
+        // ⚡ 每次按鍵：真 3D 旋轉 +3 圈、按越快轉越快、升 1 級（共 7 級），達第 7 級送 1 樂園 M 幣
+        function triggerIcePulse() {
+            const now = Date.now();
+            iceState.lastPressTime = now;
+            iceState.lastDecayStep = now;
+            iceState.isDormant = false;
+
+            iceState.pendingSpinRad += Math.PI * 2 * 3;
+
+            if (iceState.level >= 7) {
+                iceState.level = 1;
+            } else {
+                iceState.level += 1;
+            }
+
+            const cfg = ICE_LEVELS[iceState.level - 1];
+
+            if (iceState.level === 7) {
+                state.mcoins += 1;
+                localStorage.setItem('omomo_m_coins', state.mcoins);
+                iceState.rewardFlash = 1.0;
+                playCrystalSound(7, true);
+                updateHUD();
+            } else {
+                playCrystalSound(iceState.level, false);
+            }
+
+            updateLevelUI(cfg.msg);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                const loginOpen = document.getElementById('loginModal').style.display === 'flex';
+                const bagOpen = document.getElementById('backpackModal').style.display === 'flex';
+                if (!loginOpen && !bagOpen && document.activeElement.tagName !== 'BUTTON') {
+                    e.preventDefault();
+                    triggerIcePulse();
+                }
+            }
+        });
+
+        function projectPoint3D(x, y, z, cosY, sinY, cosX, sinX, scalePx, cx, cy) {
+            const rx = x * cosY - z * sinY;
+            const rz1 = x * sinY + z * cosY;
+
+            const ry = y * cosX - rz1 * sinX;
+            const rz = y * sinX + rz1 * cosX;
+
+            const fov = 34;
+            const persp = fov / (fov + rz);
+            return {
+                x: cx + rx * scalePx * persp,
+                y: cy + ry * scalePx * persp,
+                z: rz
+            };
+        }
+
+        function drawTrue3DOmomo(ctx, cx, cy, angleY, tiltX, unitScale, halfDepth, cfg, isDormant, brightness) {
+            const cosY = Math.cos(angleY);
+            const sinY = Math.sin(angleY);
+            const cosX = Math.cos(tiltX);
+            const sinX = Math.sin(tiltX);
+
+            const facesToDraw = [];
+
+            const faceFill = isDormant ? "#94a3b8" : cfg.faceColor;
+            const backFill = isDormant ? "#64748b" : cfg.backColor;
+            const sideFill = isDormant ? "#475569" : cfg.sideColor;
+            const topFill = isDormant ? "#cbd5e1" : cfg.primary;
+
+            for (let i = 0; i < VOXELS.length; i++) {
+                const v = VOXELS[i];
+                const p000 = projectPoint3D(v.x0, v.y0, -halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+                const p100 = projectPoint3D(v.x1, v.y0, -halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+                const p110 = projectPoint3D(v.x1, v.y1, -halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+                const p010 = projectPoint3D(v.x0, v.y1, -halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+
+                const p001 = projectPoint3D(v.x0, v.y0,  halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+                const p101 = projectPoint3D(v.x1, v.y0,  halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+                const p111 = projectPoint3D(v.x1, v.y1,  halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+                const p011 = projectPoint3D(v.x0, v.y1,  halfDepth, cosY, sinY, cosX, sinX, unitScale, cx, cy);
+
+                function pushIfFront(pts, color) {
+                    const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) -
+                                  (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
+                    if (cross > 0) {
+                        const avgZ = (pts[0].z + pts[1].z + pts[2].z + pts[3].z) * 0.25;
+                        facesToDraw.push({ pts, z: avgZ, color });
+                    }
+                }
+
+                pushIfFront([p000, p100, p110, p010], faceFill);
+                pushIfFront([p101, p001, p011, p111], backFill);
+
+                if (v.topOpen)   pushIfFront([p001, p101, p100, p000], topFill);
+                if (v.botOpen)   pushIfFront([p010, p110, p111, p011], sideFill);
+                if (v.leftOpen)  pushIfFront([p001, p000, p010, p011], sideFill);
+                if (v.rightOpen) pushIfFront([p100, p101, p111, p110], topFill);
+            }
+
+            facesToDraw.sort((a, b) => b.z - a.z);
+
+            ctx.save();
+            ctx.globalAlpha = brightness;
+            if (!isDormant) {
+                ctx.shadowColor = cfg.primary;
+                ctx.shadowBlur = 8 + iceState.level * 3;
+            }
+
+            for (let i = 0; i < facesToDraw.length; i++) {
+                const f = facesToDraw[i];
+                ctx.beginPath();
+                ctx.moveTo(f.pts[0].x, f.pts[0].y);
+                ctx.lineTo(f.pts[1].x, f.pts[1].y);
+                ctx.lineTo(f.pts[2].x, f.pts[2].y);
+                ctx.lineTo(f.pts[3].x, f.pts[3].y);
+                ctx.closePath();
+                ctx.fillStyle = f.color;
+                ctx.fill();
+                ctx.strokeStyle = f.color;
+                ctx.lineWidth = 0.55;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        const canvas = document.getElementById('iceCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function renderIceSphere(nowMs) {
+            const dt = Math.min(0.05, (nowMs - iceState.lastTickTime) / 1000);
+            iceState.lastTickTime = nowMs;
+
+            const idleSec = (Date.now() - iceState.lastPressTime) / 1000;
+
+            if (idleSec > 6 && Date.now() - iceState.lastDecayStep > 2500) {
+                iceState.lastDecayStep = Date.now();
+                if (iceState.level > 1) {
+                    iceState.level -= 1;
+                    updateLevelUI("無人觸碰，冰球主燈隨時間緩緩吐息降階，積木光芒逐漸收斂...");
+                } else if (idleSec > 14 && !iceState.isDormant) {
+                    iceState.isDormant = true;
+                    updateLevelUI("長時間無人按鍵，冰球進入低功耗休眠微光，依然保持 360° 緩慢旋轉呼吸。");
+                }
+            }
+
+            let angularVel = iceState.isDormant ? 0.32 : iceState.baseIdleSpeed;
+            if (iceState.pendingSpinRad > 0.001) {
+                const burstVel = Math.max(6.2, iceState.pendingSpinRad * 2.5);
+                const step = Math.min(iceState.pendingSpinRad, burstVel * dt);
+                iceState.angleY += step;
+                iceState.pendingSpinRad -= step;
+                angularVel += burstVel;
+            } else {
+                iceState.angleY += angularVel * dt;
+            }
+
+            const spinBadge = document.getElementById('spinBadge');
+            if (iceState.pendingSpinRad > 0.2) {
+                const turnsLeft = (iceState.pendingSpinRad / (Math.PI * 2)).toFixed(1);
+                spinBadge.innerText = `360° 狂轉中・剩 ${turnsLeft} 圈`;
+                spinBadge.style.color = "#fde047";
+            } else if (iceState.isDormant) {
+                spinBadge.innerText = "靜默休眠呼吸中";
+                spinBadge.style.color = "#64748b";
+            } else {
+                spinBadge.innerText = "360° 平穩呼吸自轉";
+                spinBadge.style.color = "#cbd5e1";
+            }
+
+            if (iceState.rewardFlash > 0) {
+                iceState.rewardFlash = Math.max(0, iceState.rewardFlash - dt * 1.6);
+            }
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2 + 2;
+            ctx.clearRect(0, 0, w, h);
+
+            const cfg = ICE_LEVELS[iceState.level - 1];
+            const breath = 0.5 + 0.5 * Math.sin(nowMs * (iceState.isDormant ? 0.0016 : 0.0032));
+
+            // 較平緩的平滑補間速率，讓放大與立體演變更有層次感、不突兀跳動
+            const targetScale = iceState.isDormant ? 0.38 : cfg.textScale;
+            const targetDepth = iceState.isDormant ? 0.14 : cfg.extrudeZ;
+            const targetBright = iceState.isDormant ? (0.34 + 0.1 * breath) : cfg.brightness;
+            const lerpRate = Math.min(1, dt * 4.5);
+            iceState.smoothScale += (targetScale - iceState.smoothScale) * lerpRate;
+            iceState.smoothDepth += (targetDepth - iceState.smoothDepth) * lerpRate;
+            iceState.smoothBright += (targetBright - iceState.smoothBright) * lerpRate;
+
+            const sphereR = 76 + breath * 2.2 + iceState.rewardFlash * 6;
+
+            // 1. 外部大氣光暈
+            const outerHaloR = (sphereR + 26 + iceState.level * 5 + breath * 8 + iceState.rewardFlash * 22) * (iceState.isDormant ? 0.85 : 1);
+            const outerGrad = ctx.createRadialGradient(cx, cy, sphereR * 0.4, cx, cy, outerHaloR);
+            if (iceState.isDormant) {
+                outerGrad.addColorStop(0, "rgba(100, 116, 139, 0.22)");
+                outerGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+            } else {
+                outerGrad.addColorStop(0, cfg.glow);
+                outerGrad.addColorStop(0.65, cfg.glow);
+                outerGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+            }
+            ctx.save();
+            ctx.globalAlpha = iceState.isDormant ? 0.45 : (0.52 + iceState.level * 0.065);
+            ctx.fillStyle = outerGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerHaloR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 2. 冰球本體與經緯線
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
+            ctx.clip();
+
+            const innerGrad = ctx.createRadialGradient(
+                cx - sphereR * 0.28,
+                cy - sphereR * 0.3,
+                sphereR * 0.08,
+                cx,
+                cy,
+                sphereR
+            );
+            if (iceState.isDormant) {
+                innerGrad.addColorStop(0, "rgba(71, 85, 105, 0.38)");
+                innerGrad.addColorStop(0.65, "rgba(15, 23, 42, 0.78)");
+                innerGrad.addColorStop(1, "rgba(5, 8, 16, 0.95)");
+            } else {
+                innerGrad.addColorStop(0, "rgba(255, 255, 255, 0.24)");
+                innerGrad.addColorStop(0.45, cfg.glow);
+                innerGrad.addColorStop(0.88, cfg.sideColor);
+                innerGrad.addColorStop(1, "rgba(6, 10, 20, 0.92)");
+            }
+            ctx.fillStyle = innerGrad;
+            ctx.fillRect(cx - sphereR, cy - sphereR, sphereR * 2, sphereR * 2);
+
+            const tiltX = 0.25;
+            ctx.lineWidth = 1;
+            SPHERE_RINGS.forEach(lat => {
+                const ringY = cy + lat * sphereR * Math.cos(tiltX);
+                const ringRx = sphereR * Math.sqrt(Math.max(0, 1 - lat * lat));
+                const ringRy = ringRx * Math.sin(tiltX);
+                ctx.beginPath();
+                ctx.ellipse(cx, ringY, ringRx, Math.max(1.5, ringRy), 0, Math.PI, Math.PI * 2);
+                ctx.strokeStyle = iceState.isDormant ? "rgba(148, 163, 184, 0.12)" : cfg.primary;
+                ctx.globalAlpha = iceState.isDormant ? 0.22 : (0.16 + iceState.level * 0.025);
+                ctx.stroke();
+            });
+
+            for (let m = 0; m < SPHERE_MERIDIANS; m++) {
+                const theta = iceState.angleY + (m * Math.PI) / SPHERE_MERIDIANS;
+                const rx = Math.abs(Math.cos(theta)) * sphereR;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, Math.max(1.5, rx), sphereR, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = iceState.isDormant ? "rgba(148, 163, 184, 0.14)" : cfg.primary;
+                ctx.globalAlpha = iceState.isDormant ? 0.18 : (0.14 + iceState.level * 0.022);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 3. 🌟 9x13 高密積木真 3D 360° 旋轉 OMOMO（7 級漸進變大，高階可破球懸浮）
+            const baseUnitPx = 5.4 * iceState.smoothScale * (1 + iceState.rewardFlash * 0.08);
+            const halfDepthUnits = 2.6 * (iceState.smoothDepth / 0.35);
+            const wordTiltX = 0.22 + Math.sin(nowMs * 0.0018) * 0.08;
+            drawTrue3DOmomo(
+                ctx,
+                cx,
+                cy,
+                iceState.angleY,
+                wordTiltX,
+                baseUnitPx,
+                halfDepthUnits,
+                cfg,
+                iceState.isDormant,
+                iceState.smoothBright
+            );
+
+            // 4. 冰球表面玻璃高光與外緣光圈
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
+            ctx.clip();
+
+            const specGrad = ctx.createRadialGradient(
+                cx - sphereR * 0.36,
+                cy - sphereR * 0.38,
+                2,
+                cx - sphereR * 0.32,
+                cy - sphereR * 0.34,
+                sphereR * 0.52
+            );
+            specGrad.addColorStop(0, iceState.isDormant ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.48)");
+            specGrad.addColorStop(0.5, "rgba(255,255,255,0.08)");
+            specGrad.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.fillStyle = specGrad;
+            ctx.beginPath();
+            ctx.arc(cx - sphereR * 0.32, cy - sphereR * 0.34, sphereR * 0.52, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
+            ctx.strokeStyle = iceState.isDormant ? "rgba(148, 163, 184, 0.32)" : cfg.primary;
+            ctx.lineWidth = iceState.isDormant ? 1.4 : (1.7 + iceState.level * 0.22);
+            ctx.shadowColor = iceState.isDormant ? "transparent" : cfg.primary;
+            ctx.shadowBlur = iceState.isDormant ? 0 : (10 + iceState.level * 2.5);
+            ctx.globalAlpha = iceState.isDormant ? 0.45 : 0.85;
+            ctx.stroke();
+            ctx.restore();
+
+            requestAnimationFrame(renderIceSphere);
+        }
+
+        function toggleBackpack() {
+            playUiClick();
+            const modal = document.getElementById('backpackModal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function openLoginModal() {
+            playUiClick();
+            const modal = document.getElementById('loginModal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+            if (modal.style.display === 'flex') {
+                document.getElementById('citizenInput').value = state.citizen === "未登入" ? "" : state.citizen;
+            }
+        }
+
+        function saveCitizenLogin() {
+            const inputVal = document.getElementById('citizenInput').value.trim();
+            if (inputVal) {
+                state.citizen = inputVal;
+                localStorage.setItem('omomo_citizen', state.citizen);
+                playCrystalSound(4, false);
+                openLoginModal();
+                updateHUD();
+            }
+        }
+
+        updateHUD();
+        updateLevelUI();
+        fetchGlobalCount();
+        requestAnimationFrame(renderIceSphere);
+    </script>
+</body>
+</html>

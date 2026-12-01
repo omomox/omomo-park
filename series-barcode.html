@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系列四：系統狀態條碼貼圖 - 賴皮貼圖館</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #e2e8f0; color: #1e293b; padding: 78px 18px 50px; }
+        .hud-header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: rgba(15, 23, 42, 0.94); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 1000; }
+        .hud-title { font-weight: 800; font-size: 1rem; }
+        .hud-right { display: flex; align-items: center; gap: 10px; }
+        .coin-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 0.85rem; }
+        .back-btn { background: rgba(255,255,255,0.16); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; }
+        .back-btn:hover { background: rgba(255,255,255,0.28); }
+        .wrap { max-width: 1080px; margin: 0 auto; }
+        .panel-card { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; }
+        .series-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0; }
+        .series-top h1 { font-size: 1.3rem; }
+        .series-badge { background: #e0f2fe; color: #0369a1; font-size: 0.8rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; }
+        .diy-notice { background: #fffbeb; border: 2px solid #fcd34d; border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; color: #92400e; font-size: 0.85rem; line-height: 1.6; }
+        .sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+        .sticker-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 10px; text-align: center; }
+        .sticker-card.unlocked { background: #fff; border-color: #10b981; }
+        .sticker-thumb-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #fff; border-radius: 10px; overflow: hidden; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0; }
+        .sticker-thumb-wrap img { width: 88%; height: 88%; object-fit: contain; }
+        .sticker-card:not(.unlocked) .sticker-thumb-wrap img { filter: blur(2.5px) grayscale(35%); pointer-events: none; }
+        .lock-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.35); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; padding: 6px; }
+        .sticker-card.unlocked .lock-overlay { display: none; }
+        .sticker-name { font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
+        .unlock-btn { width: 100%; background: #0f172a; color: #fff; border: none; padding: 7px 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+        .unlocked-tip { font-size: 0.74rem; color: #059669; font-weight: 800; background: #d1fae5; padding: 6px; border-radius: 8px; }
+        .bottom-bar { margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .home-link-btn { display: inline-block; background: #0f172a; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 800; }
+        .site-footer { text-align: center; color: #64748b; font-size: 0.82rem; margin-top: 24px; }
+    </style>
+</head>
+<body>
+    <div class="hud-header">
+        <div class="hud-title">🎨 賴皮貼圖館・系列分頁</div>
+        <div class="hud-right">
+            <span class="coin-badge">💰 M幣：<span id="mCoinDisplay">500</span></span>
+            <a href="sticker.html#hall" class="back-btn">← 返回賴皮貼圖館展廳</a>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="panel-card">
+            <div class="series-top">
+                <h1 id="seriesHeading">系列四：系統狀態條碼貼圖</h1>
+                <span class="series-badge" id="seriesBadge">共 32 張</span>
+            </div>
+
+            <div class="diy-notice">
+                每張 <strong>10 M幣</strong> 解鎖；解鎖後請直接在圖片上點擊<strong>「滑鼠右鍵 ➔ 另存圖片」</strong>（手機請長按儲存），供 LINE 拍貼或自製貼圖工具匯入使用。
+            </div>
+
+            <div class="sticker-grid" id="stickerGrid"></div>
+
+            <div class="bottom-bar">
+                <a href="sticker.html#hall" class="home-link-btn">← 返回賴皮貼圖館展廳</a>
+                <span style="font-size:0.82rem; color:#64748b;">— omomo 數位創作</span>
+            </div>
+        </div>
+
+        <footer class="site-footer">— omomo 數位創作</footer>
+    </div>
+
+    <script>
+        const PAGE_CONFIG = {
+            title: "系列四：系統狀態條碼貼圖",
+            prefix: "bc",
+            folder: "barcode",
+            list: ["01. OK 確認", "02. 謝謝 3Q", "03. 開會中", "04. 請支援 SOS", "05. 結帳 9999", "06. 休息中", "07. 摸魚去", "08. 加油 587", "09. 已讀不回 403", "10. 缺貨 404", "11. 貨到了", "12. 退貨 99", "13. 系統當機", "14. 過期了", "15. 標價不實", "16. 庫存告急", "17. 盤點中", "18. 驗貨 OK", "19. 已派單", "20. 確認中", "21. 恭喜 888", "22. 奧客 400", "23. 遲到了 404", "24. 客訴 502", "25. 線上 999", "26. 正在忙 503", "27. 新品 201", "28. 會辦中", "29. 外送中", "30. 加購 01", "31. 已取消", "32. 重做 00"]
+        };
+
+        let mCoins = parseInt(localStorage.getItem('omomo_m_coins'));
+        if (isNaN(mCoins)) { mCoins = 500; localStorage.setItem('omomo_m_coins', mCoins); }
+        let unlockedItems = JSON.parse(localStorage.getItem('omomo_unlocked_stickers') || '[]');
+
+        function updateCoinUI() {
+            document.getElementById('mCoinDisplay').textContent = mCoins;
+            localStorage.setItem('omomo_m_coins', mCoins);
+        }
+
+        function renderSeries() {
+            document.title = `${PAGE_CONFIG.title} - 賴皮貼圖館`;
+            document.getElementById('seriesHeading').textContent = PAGE_CONFIG.title;
+            document.getElementById('seriesBadge').textContent = `共 ${PAGE_CONFIG.list.length} 張`;
+            const grid = document.getElementById('stickerGrid');
+            grid.innerHTML = '';
+            PAGE_CONFIG.list.forEach((label, i) => {
+                const numStr = String(i + 1).padStart(2, '0');
+                const itemId = `${PAGE_CONFIG.prefix}_${numStr}`;
+                const isUnlocked = unlockedItems.includes(itemId);
+                const imgSrc = `sticker_assets/${PAGE_CONFIG.folder}/${numStr}.png`;
+                const card = document.createElement('div');
+                card.className = `sticker-card ${isUnlocked ? 'unlocked' : ''}`;
+                card.id = `card_${itemId}`;
+                card.innerHTML = `
+                    <div class="sticker-thumb-wrap">
+                        <img src="${imgSrc}" alt="${label}" loading="lazy">
+                        <div class="lock-overlay">🔒 鎖定中</div>
+                    </div>
+                    <div class="sticker-name">${label}</div>
+                    ${isUnlocked
+                        ? `<div class="unlocked-tip">✅ 已解鎖・請右鍵另存圖片</div>`
+                        : `<button class="unlock-btn" onclick="unlockSticker('${itemId}')">💰 10 M幣 解鎖</button>`
+                    }
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function unlockSticker(itemId) {
+            const cost = 10;
+            if (mCoins < cost) { alert('M 幣不足！每張貼圖素材需 10 M幣。'); return; }
+            mCoins -= cost;
+            updateCoinUI();
+            unlockedItems.push(itemId);
+            localStorage.setItem('omomo_unlocked_stickers', JSON.stringify(unlockedItems));
+            const card = document.getElementById(`card_${itemId}`);
+            card.classList.add('unlocked');
+            card.querySelector('.unlock-btn').outerHTML = `<div class="unlocked-tip">✅ 已解鎖・請右鍵另存圖片</div>`;
+        }
+
+        updateCoinUI();
+        renderSeries();
+    </script>
+</body>
+</html>

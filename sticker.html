@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賴皮貼圖館 - OMOMO 數位樂園</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --teal-brand: #2d828d;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+            background: #e2e8f0;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ================= 頂部 HUD 導覽列 ================= */
+
+        body:not(.door-is-open) .hud-right {
+            display: none !important;
+        }
+
+        .hud-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 60px;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .hud-title { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.5px; }
+        .hud-sub { font-size: 0.72rem; color: #94a3b8; }
+        .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .coin-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        }
+        .nav-btn {
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+            text-decoration: none;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.26); }
+
+        /* ================= 進門前：左半透明門 + 右半邊廣告牆 ================= */
+        .entrance-gate {
+            position: fixed;
+            inset: 60px 0 0 0;
+            display: flex;
+            z-index: 900;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+        .entrance-gate.opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .glass-door-panel {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(203, 213, 225, 0.22));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-right: 4px solid #334155;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            text-align: center;
+            position: relative;
+            transform: translateX(0);
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: inset -12px 0 30px rgba(255,255,255,0.35);
+        }
+        .entrance-gate.opened .glass-door-panel { transform: translateX(-100%); }
+        .door-handle {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 90px;
+            background: #1e293b;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .door-sign {
+            background: rgba(15, 23, 42, 0.88);
+            color: #fff;
+            padding: 26px 24px;
+            border-radius: 20px;
+            max-width: 340px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.28);
+        }
+        .door-sign h2 { font-size: 1.45rem; margin-bottom: 8px; letter-spacing: 1px; }
+        .door-sign p { font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 18px; }
+        .enter-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+        }
+        .ad-wall-panel {
+            flex: 1;
+            background: var(--teal-brand);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transform: translateX(0);
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            padding: 24px;
+        }
+        .entrance-gate.opened .ad-wall-panel { transform: translateX(100%); }
+        .ad-poster-frame {
+            position: relative;
+            max-width: 420px;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
+            border: 4px solid rgba(255, 255, 255, 0.25);
+        }
+        .ad-poster-frame img { width: 100%; display: block; object-fit: cover; }
+        .ad-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #fbbf24;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 8px;
+        }
+        .ad-caption { margin-top: 16px; color: #fff; text-align: center; }
+        .ad-caption h3 { font-size: 1.15rem; font-weight: 800; }
+        .ad-caption span { font-size: 0.82rem; color: #ccfbf1; }
+
+        /* ================= 進門後：館內三大展區 ================= */
+        .hall-interior {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 82px 18px 60px;
+        }
+        .hall-banner {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #fff;
+            border-radius: 20px;
+            padding: 22px 26px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+        }
+        .hall-banner h1 { font-size: 1.45rem; margin-bottom: 4px; }
+        .hall-banner p { font-size: 0.85rem; color: #94a3b8; }
+        .banner-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .reclose-btn {
+            background: rgba(255,255,255,0.12);
+            color: #e2e8f0;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .reclose-btn:hover { background: rgba(255,255,255,0.22); }
+
+        .zone-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .zone-tab {
+            background: #fff;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .zone-tab.active {
+            border-color: #0f172a;
+            background: #0f172a;
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .zone-tab .tab-num {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .zone-tab.active .tab-num { background: #f59e0b; color: #fff; }
+        .zone-tab .tab-title { font-weight: 800; font-size: 0.98rem; display: block; }
+        .zone-tab .tab-desc { font-size: 0.76rem; opacity: 0.82; margin-top: 3px; display: block; }
+
+        .zone-section { display: none; animation: fadeIn 0.25s ease; }
+        .zone-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .panel-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ================= 展區 01：T 恤 ================= */
+        .tshirt-intro {
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .tshirt-intro h2 { font-size: 1.25rem; }
+        .tshirt-intro span {
+            background: #fef3c7;
+            color: #b45309;
+            font-weight: 800;
+            font-size: 0.82rem;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+        .tshirt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 18px;
+        }
+        .tshirt-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .tshirt-photo {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .tshirt-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+        .tshirt-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            width: fit-content;
+        }
+        .tshirt-card h3 { font-size: 1rem; margin-bottom: 6px; }
+        .tshirt-card p { font-size: 0.8rem; color: #475569; line-height: 1.5; margin-bottom: 12px; }
+        .size-row { display: flex; gap: 6px; margin-bottom: 12px; }
+        .size-pill {
+            flex: 1;
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            padding: 5px 0;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .size-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .buy-tee-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .tee-receipt { margin-top: 8px; font-size: 0.76rem; color: #059669; font-weight: 700; min-height: 18px; }
+
+        /* ================= 展區 02：平行四套系列入口（每套縮圖 + 說明 + 進入分頁） ================= */
+        .diy-notice {
+            background: #fffbeb;
+            border: 2px solid #fcd34d;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            color: #92400e;
+            font-size: 0.86rem;
+            line-height: 1.65;
+        }
+        .series-four-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .series-portal-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .series-portal-card:hover {
+            transform: translateY(-3px);
+            border-color: #0f172a;
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+        }
+        .series-thumb-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 12px;
+            padding: 10px;
+        }
+        .series-thumb-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .series-count-tag {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            width: fit-content;
+        }
+        .series-portal-card h3 {
+            font-size: 1rem;
+            color: #0f172a;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .series-portal-card p {
+            font-size: 0.82rem;
+            color: #475569;
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+        .enter-series-btn {
+            display: block;
+            text-align: center;
+            background: #0f172a;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            transition: background 0.2s;
+        }
+        .enter-series-btn:hover { background: #1e293b; }
+
+        /* ================= 展區 03：LINE 官方貼圖直達 ================= */
+        .line-store-box { text-align: center; padding: 20px 10px; }
+        .line-store-box h2 { font-size: 1.35rem; margin-bottom: 10px; }
+        .line-store-box p {
+            max-width: 540px;
+            margin: 0 auto 22px;
+            color: #475569;
+            font-size: 0.92rem;
+            line-height: 1.65;
+        }
+        .line-btn {
+            display: inline-block;
+            background: #06c755;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 15px 32px;
+            border-radius: 14px;
+            box-shadow: 0 10px 22px rgba(6, 199, 85, 0.35);
+        }
+
+        .site-footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.82rem;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 960px) {
+            .series-four-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .entrance-gate { flex-direction: column; }
+            .glass-door-panel { border-right: none; border-bottom: 4px solid #334155; }
+            .door-handle { display: none; }
+            .zone-tabs { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+            .series-four-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部狀態列 -->
+    <div class="hud-header">
+        <div>
+            <div class="hud-title">🎨 賴皮貼圖館</div>
+            <div class="hud-sub">OMOMO 數位樂園・獨立原創概念店</div>
+        </div>
+        <div class="hud-right">
+            <span class="coin-badge">💰 M幣：<span id="mCoinDisplay">500</span></span>
+            <button type="button" class="nav-btn" onclick="toggleSoundMute()" id="soundToggleBtn" title="切換叮咚音效">🔔 音效開</button>
+        </div>
+    </div>
+
+    <!-- 進門前：左半邊透明門 + 右半邊廣告牆 -->
+    <div class="entrance-gate" id="entranceGate">
+        <div class="glass-door-panel">
+            <div class="door-handle"></div>
+            <div class="door-sign">
+                <div style="font-size:0.78rem; color:#34d399; font-weight:800; margin-bottom:6px;">OMOMO STICKER PAVILION</div>
+                <h2>賴皮貼圖館</h2>
+                <p>透過透明玻璃門即可窺見館內展區。<br>點擊下方推開大門，使用 M 幣兌換限定 T 恤、進入四大系列貼圖分頁，或直達 LINE 官方市集。</p>
+                <button type="button" class="enter-btn" onclick="openDoor(true)">🚪 推開透明門進館</button>
+            </div>
+        </div>
+
+        <div class="ad-wall-panel">
+            <div class="ad-poster-frame">
+                <span class="ad-badge">SEASON 2026・主視覺看板</span>
+                <img src="sticker_assets/ad_wall_5313.png" alt="READ 已讀系列廣告牆">
+            </div>
+            <div class="ad-caption">
+                <h3>「READ 已讀」極簡街頭聯名企劃</h3>
+                <span>已讀不回是一種態度・館內限定 M 幣兌換中</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 進門後：館內三大展區 -->
+    <main class="hall-interior">
+        <div class="hall-banner">
+            <div>
+                <h1>🏛️ 歡迎光臨「賴皮貼圖館」館內展廳</h1>
+                <p>四大系列已拆分為獨立分頁，單次只載入所選系列，瀏覽更順暢・— omomo 數位創作</p>
+            </div>
+            <div class="banner-actions">
+                <a href="index.html" class="reclose-btn">🏛️ 返回樂園大廳</a>
+                <a href="map.html" class="reclose-btn">🗺️ 返回樂園地圖</a>
+            </div>
+        </div>
+
+        <!-- 三大項切換頁籤 -->
+        <div class="zone-tabs">
+            <div class="zone-tab" onclick="switchZone('zone-tshirt', this)">
+                <span class="tab-num">展區 01</span>
+                <span class="tab-title">👕 M幣兌換限定 T 恤</span>
+                <span class="tab-desc">男女款共 4 款・一律 50 M幣</span>
+            </div>
+            <div class="zone-tab active" onclick="switchZone('zone-stickers', this)">
+                <span class="tab-num">展區 02</span>
+                <span class="tab-title">🖼️ 四大貼圖系列分頁</span>
+                <span class="tab-desc">平行四套入口・各套獨立載入</span>
+            </div>
+            <div class="zone-tab" onclick="switchZone('zone-line', this)">
+                <span class="tab-num">展區 03</span>
+                <span class="tab-title">💚 LINE 官方貼圖市集</span>
+                <span class="tab-desc">直達創作者官方購買頁面</span>
+            </div>
+        </div>
+
+        <!-- 展區 01：T 恤 -->
+        <section id="zone-tshirt" class="zone-section">
+            <div class="panel-card">
+                <div class="tshirt-intro">
+                    <h2>👕 OMOMO「READ 已讀」原創短袖 T 恤專區</h2>
+                    <span>🔥 全館款式均一價：50 M幣 / 件</span>
+                </div>
+                <div class="tshirt-grid" id="tshirtGrid"></div>
+            </div>
+        </section>
+
+        <!-- 展區 02：平行四套系列 -->
+        <section id="zone-stickers" class="zone-section active">
+            <div class="panel-card">
+                <div class="diy-notice">
+                    <strong>📌 貼圖分頁與兌換說明：</strong><br>
+                    下方平行列出四大系列縮圖與說明，點擊「進入套圖分頁」後才會載入該套完整圖檔，減少等待與流量負擔。進入分頁後每張 <strong>10 M幣</strong> 解鎖，解鎖後可滑鼠右鍵（手機長按）另存圖片自製使用。
+                </div>
+
+                <div class="series-four-grid">
+                    <!-- 系列一 -->
+                    <article class="series-portal-card">
+                        <div>
+                            <div class="series-thumb-box">
+                                <img src="sticker_assets/read_series1/01.png" alt="系列一縮圖">
+                            </div>
+                            <span class="series-count-tag">系列一・共 24 張</span>
+                            <h3>已讀・萬物皆可已讀</h3>
+                            <p>把日常食物、生活物件與材質變成已讀表情，用最冷靜的方式回應各種訊息。</p>
+                        </div>
+                        <a href="series-read-1.html" class="enter-series-btn">進入系列一分頁 →</a>
+                    </article>
+
+                    <!-- 系列二 -->
+                    <article class="series-portal-card">
+                        <div>
+                            <div class="series-thumb-box">
+                                <img src="sticker_assets/read_series2/01.png" alt="系列二縮圖">
+                            </div>
+                            <span class="series-count-tag">系列二・共 16 張</span>
+                            <h3>已讀，我的生活....</h3>
+                            <p>聚焦台式日常物件與生活場景，呈現樸實又帶點幽默的日常狀態。</p>
+                        </div>
+                        <a href="series-read-2.html" class="enter-series-btn">進入系列二分頁 →</a>
+                    </article>
+
+                    <!-- 系列三 -->
+                    <article class="series-portal-card">
+                        <div>
+                            <div class="series-thumb-box">
+                                <img src="sticker_assets/handsome_logout/01.png" alt="系列三縮圖">
+                            </div>
+                            <span class="series-count-tag">系列三・共 8 張</span>
+                            <h3>帥叔登出・腦袋燒壞</h3>
+                            <p>當對話與訊息過載時按下登出鍵，以低調沉穩的姿態進入暫停與放空模式。</p>
+                        </div>
+                        <a href="series-uncle-logout.html" class="enter-series-btn">進入系列三分頁 →</a>
+                    </article>
+
+                    <!-- 系列四 -->
+                    <article class="series-portal-card">
+                        <div>
+                            <div class="series-thumb-box">
+                                <img src="sticker_assets/barcode/01.png" alt="系列四縮圖">
+                            </div>
+                            <span class="series-count-tag">系列四・共 32 張</span>
+                            <h3>系統狀態條碼貼圖</h3>
+                            <p>將工作、回訊與日常狀態轉化為條碼與系統代號，精準傳達當下狀況。</p>
+                        </div>
+                        <a href="series-barcode.html" class="enter-series-btn">進入系列四分頁 →</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 展區 03：LINE 官方貼圖 -->
+        <section id="zone-line" class="zone-section">
+            <div class="panel-card line-store-box">
+                <div style="font-size:2.6rem; margin-bottom:10px;">💚</div>
+                <h2>前往 LINE 官方原創貼圖小舖</h2>
+                <p>若希望直接在 LINE 聊天室一鍵傳送貼圖，歡迎點擊下方按鈕前往官方原創市集頁面直接購買。</p>
+                <a href="https://store.line.me/stickershop/product/34580711/zh-Hant?from=sticker" target="_blank" class="line-btn">🔗 前往 LINE 官方貼圖購買網頁 ➔</a>
+                <div style="margin-top:16px; font-size:0.8rem; color:#64748b;">
+                    創作者：Jc（omomo 奧陌陌系列）
+                </div>
+            </div>
+        </section>
+
+        <footer class="site-footer">— omomo 數位創作</footer>
+    </main>
+
+    <script>
+        let mCoins = parseInt(localStorage.getItem('omomo_m_coins'));
+        if (isNaN(mCoins)) {
+            mCoins = 500;
+            localStorage.setItem('omomo_m_coins', mCoins);
+        }
+
+        let soundMuted = localStorage.getItem('omomo_sound_muted') === '1';
+        let audioCtx = null;
+
+        function ensureAudioContext() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, startTimeOffset, duration, peakGain) {
+            if (soundMuted) return;
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime + startTimeOffset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        }
+
+        // 迎賓「叮—咚—」雙音音效
+        function playDoorDingDong() {
+            playTone(783.99, 0, 0.28, 0.16);    // G5 叮
+            playTone(587.33, 0.22, 0.42, 0.16); // D5 咚
+        }
+
+        // 離開關門「咚—叮—」提示音效
+        function playDoorCloseChime() {
+            playTone(587.33, 0, 0.22, 0.12);
+            playTone(440.00, 0.18, 0.32, 0.12);
+        }
+
+        function updateSoundButtonUI() {
+            const btn = document.getElementById('soundToggleBtn');
+            if (!btn) return;
+            btn.textContent = soundMuted ? '🔇 音效關' : '🔔 音效開';
+        }
+
+        function toggleSoundMute() {
+            soundMuted = !soundMuted;
+            localStorage.setItem('omomo_sound_muted', soundMuted ? '1' : '0');
+            updateSoundButtonUI();
+            if (!soundMuted) {
+                playDoorDingDong();
+            }
+        }
+
+        function updateCoinUI() {
+            document.getElementById('mCoinDisplay').textContent = mCoins;
+            localStorage.setItem('omomo_m_coins', mCoins);
+        }
+
+        function openDoor(withSound = true) {
+            document.body.classList.add('door-is-open');
+            const gate = document.getElementById('entranceGate');
+            gate.classList.add('opened');
+            gate.style.opacity = '0';
+            gate.style.visibility = 'hidden';
+            gate.style.pointerEvents = 'none';
+            sessionStorage.setItem('omomo_sticker_door_open', '1');
+            if (withSound) {
+                playDoorDingDong();
+            }
+        }
+
+        function closeDoor(withSound = true) {
+            document.body.classList.remove('door-is-open');
+            const gate = document.getElementById('entranceGate');
+            gate.classList.remove('opened');
+            gate.style.opacity = '1';
+            gate.style.visibility = 'visible';
+            gate.style.pointerEvents = 'auto';
+            sessionStorage.setItem('omomo_sticker_door_open', '0');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (history.replaceState && window.location.hash === '#hall') {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            if (withSound) {
+                playDoorCloseChime();
+            }
+        }
+
+        function handleLeaveAndCloseDoor(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            closeDoor(true);
+            return false;
+        }
+
+        function switchZone(zoneId, tabEl) {
+            document.querySelectorAll('.zone-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.zone-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(zoneId).classList.add('active');
+            tabEl.classList.add('active');
+        }
+
+        // 僅在從分頁返回（#hall 或 sessionStorage 標記進館）時直接展開大門
+        if (window.location.hash === '#hall' || sessionStorage.getItem('omomo_sticker_door_open') === '1') {
+            openDoor(false);
+        } else {
+            closeDoor(false);
+        }
+
+        const tshirtItems = [
+            {
+                id: "tee_woman_white",
+                badge: "女裝限定・純白微標",
+                name: "READ 收到・純白女裝短 T",
+                desc: "左胸立體浮雕「READ」搭配紅色「收到」刺繡質感，清爽俐落百搭款。",
+                img: "sticker_assets/tshirts/woman_white.png"
+            },
+            {
+                id: "tee_woman_black",
+                badge: "女裝限定・黑魂寬版",
+                name: "READ 收到・黑魂女裝短 T",
+                desc: "胸前醒目白字「READ」與紅字「收到」對比設計，街頭冷酷態度滿分。",
+                img: "sticker_assets/tshirts/woman_black.png"
+            },
+            {
+                id: "tee_man_white",
+                badge: "男裝限定・純白經典",
+                name: "READ 已讀・純白男裝短 T",
+                desc: "胸前極簡黑字「READ 已讀」直球對決，沉默就是最強回應。",
+                img: "sticker_assets/tshirts/man_white.png"
+            },
+            {
+                id: "tee_man_black",
+                badge: "男裝限定・黑魂左胸",
+                name: "READ 已讀・黑魂男裝短 T",
+                desc: "左胸低調雙行「READ / 已讀」微標，內斂沉穩的社交防禦戰袍。",
+                img: "sticker_assets/tshirts/man_black.png"
+            }
+        ];
+
+        const selectedSizes = {
+            tee_woman_white: "M",
+            tee_woman_black: "M",
+            tee_man_white: "L",
+            tee_man_black: "L"
+        };
+
+        function renderTshirts() {
+            const grid = document.getElementById("tshirtGrid");
+            grid.innerHTML = "";
+            tshirtItems.forEach(item => {
+                const curSize = selectedSizes[item.id];
+                const card = document.createElement("div");
+                card.className = "tshirt-card";
+                card.innerHTML = `
+                    <div>
+                        <div class="tshirt-photo">
+                            <img src="${item.img}" alt="${item.name}">
+                        </div>
+                        <span class="tshirt-badge">${item.badge}</span>
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
+                    </div>
+                    <div>
+                        <div class="size-row" id="sizes_${item.id}">
+                            ${["S", "M", "L", "XL"].map(sz => `
+                                <button type="button" class="size-pill ${sz === curSize ? 'active' : ''}" onclick="pickTeeSize('${item.id}', '${sz}', this)">${sz}</button>
+                            `).join("")}
+                        </div>
+                        <button type="button" class="buy-tee-btn" onclick="redeemTee('${item.id}', '${item.name}')">💰 50 M幣 立即兌換</button>
+                        <div class="tee-receipt" id="receipt_${item.id}"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function pickTeeSize(itemId, size, btnEl) {
+            selectedSizes[itemId] = size;
+            const row = document.getElementById(`sizes_${itemId}`);
+            row.querySelectorAll(".size-pill").forEach(b => b.classList.remove("active"));
+            btnEl.classList.add("active");
+        }
+
+        function redeemTee(itemId, itemName) {
+            const cost = 50;
+            const sz = selectedSizes[itemId];
+            if (mCoins < cost) {
+                alert("M 幣不足！每件 T 恤需要 50 M幣，請先去樂園遊玩賺取 M 幣。");
+                return;
+            }
+            if (!confirm(`確定花費 ${cost} M幣 兌換「${itemName} (${sz}號)」嗎？`)) return;
+            mCoins -= cost;
+            updateCoinUI();
+            document.getElementById(`receipt_${itemId}`).textContent = `✅ 已兌換 ${sz} 號憑證！`;
+        }
+
+
+        function triggerAutoDoorCloseThenNavigate(href, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            closeDoor(true);
+            setTimeout(() => {
+                window.location.href = href;
+            }, 680);
+            return false;
+        }
+
+        document.querySelectorAll('.banner-actions a.reclose-btn').forEach(link => {
+            const targetHref = link.getAttribute('href');
+            link.addEventListener('click', function (e) {
+                triggerAutoDoorCloseThenNavigate(targetHref, e);
+            });
+        });
+
+        updateCoinUI();
+        updateSoundButtonUI();
+        renderTshirts();
+    </script>
+</body>
+</html>
